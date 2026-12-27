@@ -6,7 +6,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/cn';
 
-type Item = {
+type DockItem = {
   href: string;
   label: string;
   match: (path: string, query: string) => boolean;
@@ -14,6 +14,14 @@ type Item = {
 };
 
 const icons = {
+  dashboard: (
+    <>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2" strokeLinejoin="round" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2" strokeLinejoin="round" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2" strokeLinejoin="round" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2" strokeLinejoin="round" />
+    </>
+  ),
   home: (
     <>
       <path d="M3.5 10.6L12 3.8l8.5 6.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -24,12 +32,16 @@ const icons = {
       />
     </>
   ),
-  categories: (
+  services: (
     <>
-      <rect x="3.5" y="3.5" width="7" height="7" rx="2" strokeLinejoin="round" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="2" strokeLinejoin="round" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="2" strokeLinejoin="round" />
-      <rect x="13.5" y="13.5" width="7" height="7" rx="2" strokeLinejoin="round" />
+      <path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" />
+      <circle cx="18" cy="17" r="2.2" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-3.8-3.8" strokeLinecap="round" />
     </>
   ),
   bookings: (
@@ -39,6 +51,31 @@ const icons = {
       <path d="M7.8 14.2l1.9 1.9 3.6-3.8" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
+  earnings: (
+    <>
+      <path d="M6 6h12M6 10h12M10 10c3 0 4 1.5 4 3.5S12.5 17 9 17l5 4" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  orders: (
+    <>
+      <path d="M5 7h14l-1.2 11H6.2L5 7z" strokeLinejoin="round" />
+      <path d="M9 7V5.5a3 3 0 016 0V7" strokeLinecap="round" />
+    </>
+  ),
+  schedule: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5v4.8l3.2 2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  reviews: (
+    <>
+      <path
+        d="M12 3.8l2.5 5.1 5.6.8-4.1 4 1 5.6L12 16.6l-5 2.7 1-5.6-4.1-4 5.6-.8L12 3.8z"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
   offers: (
     <>
       <path
@@ -46,6 +83,23 @@ const icons = {
         strokeLinejoin="round"
       />
       <circle cx="8.9" cy="8.9" r="1.4" />
+    </>
+  ),
+  alerts: (
+    <>
+      <path
+        d="M18 16v-5a6 6 0 10-12 0v5l-2 2h16l-2-2z"
+        strokeLinejoin="round"
+      />
+      <path d="M10 19a2 2 0 004 0" strokeLinecap="round" />
+    </>
+  ),
+  support: (
+    <>
+      <path
+        d="M21 12a8.5 8.5 0 01-12.4 7.5L4 20.5l1.1-4.3A8.5 8.5 0 1121 12z"
+        strokeLinejoin="round"
+      />
     </>
   ),
   profile: (
@@ -60,36 +114,102 @@ const icons = {
   ),
 };
 
-const items: Item[] = [
+const GUEST_ITEMS: DockItem[] = [
+  { href: '/', label: 'Home', match: (p) => p === '/', icon: icons.home },
+  { href: '/categories', label: 'Categories', match: (p) => p.startsWith('/categories'), icon: icons.dashboard },
+  { href: '/services', label: 'Services', match: (p) => p.startsWith('/services'), icon: icons.services },
+  { href: '/offers', label: 'Offers', match: (p) => p.startsWith('/offers'), icon: icons.offers },
+  { href: '/search', label: 'Search', match: (p) => p.startsWith('/search'), icon: icons.search },
+];
+
+const CUSTOMER_ITEMS: DockItem[] = [
+  { href: '/', label: 'Home', match: (p) => p === '/', icon: icons.home },
+  { href: '/services', label: 'Services', match: (p) => p.startsWith('/services') || p.startsWith('/categories'), icon: icons.services },
   {
-    href: '/',
-    label: 'Home',
-    match: (p) => p === '/',
-    icon: icons.home,
-  },
-  {
-    href: '/categories',
-    label: 'Categories',
-    match: (p) => p.startsWith('/categories') || p.startsWith('/services'),
-    icon: icons.categories,
+    href: '/dashboard',
+    label: 'Dashboard',
+    match: (p, q) => p === '/dashboard' && !q.includes('tab='),
+    icon: icons.dashboard,
   },
   {
     href: '/dashboard?tab=bookings',
     label: 'Bookings',
-    match: (p, q) =>
-      p.startsWith('/dashboard') || p.startsWith('/bookings') || q.includes('tab=bookings'),
+    match: (p, q) => p === '/dashboard' && q.includes('tab=bookings'),
     icon: icons.bookings,
   },
   {
-    href: '/offers',
-    label: 'Offers',
-    match: (p) => p.startsWith('/offers') || p.startsWith('/promocodes'),
-    icon: icons.offers,
+    href: '/dashboard?tab=orders',
+    label: 'Orders',
+    match: (p, q) => p === '/dashboard' && q.includes('tab=orders'),
+    icon: icons.orders,
+  },
+  {
+    href: '/dashboard?tab=notifications',
+    label: 'Alerts',
+    match: (p, q) => p === '/dashboard' && q.includes('tab=notifications'),
+    icon: icons.alerts,
+  },
+  {
+    href: '/support',
+    label: 'Support',
+    match: (p, q) => p.startsWith('/support') || (p === '/dashboard' && q.includes('tab=tickets')),
+    icon: icons.support,
   },
   {
     href: '/profile',
     label: 'Profile',
-    match: (p) => p.startsWith('/profile') || p.startsWith('/account'),
+    match: (p) => p.startsWith('/profile'),
+    icon: icons.profile,
+  },
+];
+
+const PROVIDER_ITEMS: DockItem[] = [
+  {
+    href: '/provider',
+    label: 'Dashboard',
+    match: (p, q) => p === '/provider' && (!q.includes('tab=') || q.includes('tab=dashboard')),
+    icon: icons.dashboard,
+  },
+  {
+    href: '/provider?tab=bookings',
+    label: 'Bookings',
+    match: (p, q) => p === '/provider' && q.includes('tab=bookings'),
+    icon: icons.bookings,
+  },
+  {
+    href: '/provider?tab=services',
+    label: 'Services',
+    match: (p, q) => p === '/provider' && q.includes('tab=services'),
+    icon: icons.services,
+  },
+  {
+    href: '/provider?tab=earnings',
+    label: 'Earnings',
+    match: (p, q) => p === '/provider' && q.includes('tab=earnings'),
+    icon: icons.earnings,
+  },
+  {
+    href: '/provider?tab=schedule',
+    label: 'Schedule',
+    match: (p, q) => p === '/provider' && q.includes('tab=schedule'),
+    icon: icons.schedule,
+  },
+  {
+    href: '/provider?tab=reviews',
+    label: 'Reviews',
+    match: (p, q) => p === '/provider' && q.includes('tab=reviews'),
+    icon: icons.reviews,
+  },
+  {
+    href: '/provider?tab=notifications',
+    label: 'Alerts',
+    match: (p, q) => p === '/provider' && q.includes('tab=notifications'),
+    icon: icons.alerts,
+  },
+  {
+    href: '/provider?tab=profile',
+    label: 'Profile',
+    match: (p, q) => (p === '/provider' && q.includes('tab=profile')) || p.startsWith('/profile'),
     icon: icons.profile,
   },
 ];
@@ -103,42 +223,50 @@ function BottomNavInner() {
 
   useEffect(() => setMounted(true), []);
 
-  // Hide on auth screens so the form is never covered
-  if (pathname.startsWith('/login') || pathname.startsWith('/register')) return null;
+  const isAdmin =
+    !!user && (user.roles.includes('SUPER_ADMIN') || user.roles.includes('ORG_ADMIN'));
+  const isPro = !!user && (user.roles.includes('PROVIDER') || user.roles.includes('STAFF'));
+
+  // Hide on auth screens and admin workspace
+  if (
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
+    pathname.startsWith('/admin') ||
+    isAdmin
+  ) {
+    return null;
+  }
+
+  const dockItems = !mounted || !user ? GUEST_ITEMS : isPro ? PROVIDER_ITEMS : CUSTOMER_ITEMS;
 
   return (
     <nav
-      aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface/95 backdrop-blur-md bottom-nav-safe lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:backdrop-blur-none"
+      aria-label="Primary navigation dock"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center bottom-nav-safe lg:bottom-4 lg:px-4"
     >
-      <ul className="mx-auto flex w-full max-w-lg items-stretch justify-between gap-1 px-2 lg:my-3 lg:w-auto lg:gap-2 lg:rounded-full lg:border lg:border-line lg:bg-surface/95 lg:px-3 lg:shadow-float lg:backdrop-blur-md">
-        {items.map((item) => {
+      <ul className="pointer-events-auto flex w-full items-stretch justify-between gap-0.5 overflow-x-auto border-t border-line bg-surface/95 px-1.5 py-1 backdrop-blur-xl no-scrollbar lg:w-auto lg:items-center lg:gap-1 lg:overflow-visible lg:rounded-full lg:border lg:border-line/90 lg:bg-surface/92 lg:px-2 lg:py-1.5 lg:shadow-float">
+        {dockItems.map((item) => {
           const active = mounted ? item.match(pathname, query) : false;
-          const needsAuth = item.href.startsWith('/dashboard') || item.href.startsWith('/profile');
-          const href = needsAuth && !mounted ? '/' : item.href;
 
           return (
-            <li key={item.label} className="flex-1 lg:flex-none">
+            <li key={item.label} className="shrink-0">
               <Link
-                href={href}
+                href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group relative flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 transition-all duration-200 lg:min-h-0 lg:w-20 lg:rounded-full lg:py-2.5',
-                  active ? 'text-brand' : 'text-muted hover:text-ink',
+                  'group relative flex min-h-[3rem] min-w-[3.4rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-1.5 transition-all duration-200 lg:min-h-0 lg:min-w-0 lg:flex-row lg:gap-1.5 lg:rounded-full lg:px-3.5 lg:py-2',
+                  active
+                    ? 'bg-brand text-white shadow-card'
+                    : 'text-muted hover:bg-cloud hover:text-ink',
                 )}
               >
-                <span
-                  className={cn(
-                    'flex h-6 w-6 items-center justify-center transition-transform duration-200',
-                    active && 'scale-105',
-                  )}
-                >
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center sm:h-[18px] sm:w-[18px]">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={active ? 2.1 : 1.7}
-                    className="h-6 w-6"
+                    strokeWidth={active ? 2.2 : 1.75}
+                    className="h-full w-full"
                     aria-hidden
                   >
                     {item.icon}
@@ -146,19 +274,12 @@ function BottomNavInner() {
                 </span>
                 <span
                   className={cn(
-                    'text-[10.5px] leading-none transition-all duration-200 lg:text-[11px]',
+                    'whitespace-nowrap text-[10px] leading-none lg:text-xs',
                     active ? 'font-extrabold' : 'font-semibold',
                   )}
                 >
                   {item.label}
                 </span>
-                <span
-                  aria-hidden
-                  className={cn(
-                    'absolute -top-px h-1 w-1 rounded-full bg-brand transition-all duration-300 lg:top-1',
-                    active ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
-                  )}
-                />
               </Link>
             </li>
           );

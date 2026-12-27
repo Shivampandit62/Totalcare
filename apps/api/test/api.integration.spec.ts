@@ -2,7 +2,7 @@
  * Integration tests against the live API (http://localhost:4400).
  * Skipped automatically when the API is not running.
  */
-const BASE = process.env.API_URL || 'http://localhost:4400/api';
+const BASE = process.env.TOTALCARE_API_URL || 'http://127.0.0.1:4400/api';
 
 async function api(path: string, options: RequestInit = {}, token?: string) {
   const res = await fetch(`${BASE}${path}`, {
@@ -67,7 +67,9 @@ beforeAll(async () => {
 const describeIf = (name: string, fn: () => void) =>
   describe(name, () => {
     beforeAll(() => {
-      if (!available) pending('API not running — start with scripts/api-start.cmd');
+      if (!available) {
+        console.warn(`[integration] Skipping "${name}" — API not running at ${BASE}`);
+      }
     });
     fn();
   });

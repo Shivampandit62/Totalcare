@@ -7,7 +7,7 @@ import { getCategories, getServices } from '@/lib/queries';
 import { firstParam, normalizeSort, sortServices } from '@/lib/search-params';
 
 export const metadata: Metadata = {
-  title: 'Services — TOTALCARE',
+  title: 'Services',
   description: 'Browse home services, repairs, moving, events and more.',
 };
 
@@ -27,9 +27,10 @@ export default async function ServicesPage({
   const categorySlug = firstParam(sp.category).trim();
   const sort = normalizeSort(firstParam(sp.sort));
 
-  const { items: categories } = await getCategories();
+  const { items: categories, allItems } = await getCategories();
+  const pool = allItems && allItems.length > 0 ? allItems : categories;
   const activeCategory = categorySlug
-    ? categories.find((c) => c.slug === categorySlug) ?? null
+    ? pool.find((c) => c.slug === categorySlug) ?? null
     : null;
 
   const { data, live } = await getServices({
@@ -52,8 +53,8 @@ export default async function ServicesPage({
               ? activeCategory.description ||
                 `Browse every service in ${activeCategory.name}.`
               : live
-                ? 'Live catalog from the TOTALCARE API — search, filter and sort to find your service.'
-                : 'Sample catalog — start the API to load live data.'
+                ? 'Browse verified professionals — search, filter and sort to find your service.'
+                : 'Sample catalog — live services are temporarily unavailable.'
           }
           action={
             <Link
@@ -89,7 +90,7 @@ export default async function ServicesPage({
           </p>
           {!live ? (
             <p className="rounded-full bg-warning/10 px-3.5 py-1.5 text-xs font-bold text-warning">
-              Sample catalog — start the API for live data
+              Sample catalog — live services are temporarily unavailable
             </p>
           ) : null}
         </div>

@@ -60,12 +60,11 @@ export const COUPONS: Coupon[] = [
   },
   {
     code: 'CLEAN50',
-    label: '₹50 off home cleaning',
-    description: 'Flat ₹50 off on every home cleaning service.',
+    label: '₹50 off any service',
+    description: 'Flat ₹50 off on any available service above ₹299.',
     flat: 50,
     minAmount: 299,
-    categories: ['home-cleaning'],
-    terms: 'Valid on the Home Cleaning category only.',
+    terms: 'Valid on all available services. Minimum bill ₹299.',
     expiresOn: '2027-04-30',
   },
   {
@@ -93,12 +92,12 @@ export const OFFERS: Offer[] = [
   },
   {
     id: 'cleaning-days',
-    title: 'Home Cleaning Days — flat ₹50 off',
-    subtitle: 'Spotless homes, lighter bills. Code CLEAN50 on cleaning services.',
+    title: 'Special Service Days — flat ₹50 off',
+    subtitle: 'Book any available service and save with code CLEAN50.',
     badge: 'Limited period',
-    image: '/images/offer-cleaning.jpg',
+    image: '/images/offer-savings.jpg',
     code: 'CLEAN50',
-    href: '/services?category=home-cleaning',
+    href: '/services',
     tone: 'success',
   },
   {

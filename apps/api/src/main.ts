@@ -30,7 +30,7 @@ async function bootstrap() {
   );
   const port = Number(process.env.PORT || 4400);
   await app.listen(port);
-  new Logger('Bootstrap').log(`TOTALCARE API on http://localhost:${port}/api`);
+  new Logger('Bootstrap').log(`NeedSpire API on http://localhost:${port}/api`);
 }
 
 bootstrap().catch((err) => {

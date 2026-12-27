@@ -8,7 +8,7 @@ import { ApplyForm } from './ApplyForm';
 export const metadata: Metadata = {
   title: 'Become a Professional',
   description:
-    'Join the Totalcare network — flexible hours, verified badge and steady bookings for home-service professionals.',
+    'Join the NeedSpire network — flexible hours, verified badge and steady bookings for home-service professionals.',
 };
 
 const BENEFITS = [
@@ -57,7 +57,7 @@ const STEPS = [
   },
   {
     title: 'Get bookings',
-    body: 'Customers discover you in the catalog, send requests and confirm jobs directly on Totalcare.',
+    body: 'Customers discover you in the catalog, send requests and confirm jobs directly on NeedSpire.',
   },
 ];
 
@@ -91,7 +91,7 @@ export default function BecomeAProfessionalPage() {
         <div className="page-container grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-brand">
-              Partner with Totalcare
+              Partner with NeedSpire
             </p>
             <h1 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-4xl lg:text-5xl">
               Turn your skill into{' '}
@@ -126,7 +126,7 @@ export default function BecomeAProfessionalPage() {
             <div className="img-zoom overflow-hidden rounded-3xl border border-line shadow-float">
               <img
                 src="/images/pro-team.jpg"
-                alt="Totalcare professionals at work"
+                alt="NeedSpire professionals at work"
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
@@ -267,7 +267,7 @@ export default function BecomeAProfessionalPage() {
       </section>
 
       <section className="page-container pb-16">
-        <div className="rounded-3xl border border-line bg-ink px-6 py-10 text-center sm:px-10">
+        <div className="rounded-3xl border border-line bg-dark-panel px-6 py-10 text-center sm:px-10">
           <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Prefer to start with an account?
           </h2>

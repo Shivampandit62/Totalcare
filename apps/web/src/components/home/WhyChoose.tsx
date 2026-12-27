@@ -55,7 +55,7 @@ export function WhyChoose() {
       <Reveal>
         <SectionHeading
           align="center"
-          eyebrow="Why choose Totalcare"
+          eyebrow="Why choose NeedSpire"
           title="Built on trust, priced with clarity"
           description="The standards we hold every booking to — from the first search to the final payment."
         />
@@ -82,7 +82,7 @@ export function WhyChoose() {
           href="/about"
           className="inline-flex items-center gap-1.5 text-sm font-bold text-brand transition hover:underline"
         >
-          More about Totalcare
+          More about NeedSpire
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4" aria-hidden>
             <path d="M4 10h11M10.5 5.5L15 10l-4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

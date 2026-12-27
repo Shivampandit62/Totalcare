@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'How Totalcare collects, uses and protects your personal information.',
+  description: 'How NeedSpire collects, uses and protects your personal information.',
 };
 
 const SECTIONS: { h: string; p: string[] }[] = [
@@ -36,14 +36,14 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: '4. Payments',
     p: [
-      'Totalcare currently runs a simulated payments environment. No real card or bank details are processed through the platform, and payment statuses displayed in the app are simulated for demonstration.',
+      'NeedSpire currently runs a simulated payments environment. No real card or bank details are processed through the platform, and payment statuses displayed in the app are simulated for demonstration.',
       'If real payment processing is introduced, this policy will be updated before that happens and you will be informed of the change.',
     ],
   },
   {
     h: '5. Cookies and local storage',
     p: [
-      'We use local storage to keep you signed in between visits and to remember interface preferences. You can clear these entries at any time through your browser, which will sign you out of Totalcare.',
+      'We use local storage to keep you signed in between visits and to remember interface preferences. You can clear these entries at any time through your browser, which will sign you out of NeedSpire.',
       'We do not use advertising trackers on this platform.',
     ],
   },
@@ -64,7 +64,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: '8. Children',
     p: [
-      'Totalcare is intended for users aged 18 and above. We do not knowingly collect information from children.',
+      'NeedSpire is intended for users aged 18 and above. We do not knowingly collect information from children.',
     ],
   },
   {
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
       </h1>
       <p className="mt-3 text-sm text-muted">Last updated: 17 December 2026</p>
       <p className="mt-6 text-sm leading-relaxed text-muted">
-        Your trust matters to us. This policy explains what personal information Totalcare
+        Your trust matters to us. This policy explains what personal information NeedSpire
         collects, why we collect it and the choices you have — in plain language.
       </p>
 

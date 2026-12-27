@@ -16,8 +16,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const space = await getSpaceCached(slug);
   return {
-    title: space ? `${space.title} — TOTALCARE` : 'Space — TOTALCARE',
-    description: space ? space.description : 'Bookable space on TOTALCARE.',
+    title: space ? space.title : 'Space',
+    description: space ? space.description : 'Bookable space on NeedSpire.',
   };
 }
 

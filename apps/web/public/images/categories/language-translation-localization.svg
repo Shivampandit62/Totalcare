@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#fdf2f4"/>
+  <rect x="145" y="110" width="275" height="190" rx="24" fill="#801824"/>
+  <path d="M210 300 L245 350 L285 300 Z" fill="#801824"/>
+  <text x="282" y="228" text-anchor="middle" font-family="Arial, sans-serif" font-size="88" font-weight="bold" fill="#ffffff">A</text>
+  <rect x="380" y="195" width="275" height="190" rx="24" fill="#5e8c57"/>
+  <path d="M515 385 L555 435 L585 385 Z" fill="#5e8c57"/>
+  <text x="518" y="315" text-anchor="middle" font-family="Arial, sans-serif" font-size="80" font-weight="bold" fill="#ffffff">अ</text>
+</svg>

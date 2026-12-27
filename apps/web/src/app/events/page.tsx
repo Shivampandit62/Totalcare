@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { SectionHeading } from '@/components/SectionHeading';
 
 export const metadata: Metadata = {
-  title: 'Events — TOTALCARE',
+  title: 'Events',
   description:
     'Weddings, corporate offsites and private parties — spaces, vendors and support in one place.',
 };

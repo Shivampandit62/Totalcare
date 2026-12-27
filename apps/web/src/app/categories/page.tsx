@@ -7,8 +7,10 @@ import { ServiceCard } from '@/components/ServiceCard';
 import { pluralize } from '@/lib/format';
 import { getCategories, getServices } from '@/lib/queries';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
-  title: 'Categories — TOTALCARE',
+  title: 'Categories',
   description:
     'Explore every service category — cleaning, repairs, salon, cooking, events and more.',
 };
@@ -94,9 +96,9 @@ export default async function CategoriesPage() {
           <p className="text-sm text-muted">Tap a category to see matching services.</p>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((c, i) => (
-            <Reveal key={c.slug} delay={(i % 4) * 60} className="relative h-full">
+            <Reveal key={c.slug} delay={(i % 3) * 50} className="relative flex h-full flex-col">
               {typeof c._count?.services === 'number' ? (
                 <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-extrabold text-brand shadow-card">
                   {pluralize(c._count.services, 'service')}
@@ -107,8 +109,21 @@ export default async function CategoriesPage() {
                 name={c.name}
                 description={c.description}
                 image={c.image}
-                className="h-full"
+                className="flex-1"
               />
+              {c.children && c.children.length > 0 ? (
+                <div className="mt-2 flex flex-wrap gap-1.5 px-1">
+                  {c.children.map((sub) => (
+                    <Link
+                      key={sub.id}
+                      href={`/services?category=${sub.slug}`}
+                      className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
+                    >
+                      {sub.name}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
             </Reveal>
           ))}
         </div>
@@ -120,7 +135,7 @@ export default async function CategoriesPage() {
             <SectionHeading
               eyebrow="Popular now"
               title="Trending services"
-              description="The most booked services across the Totalcare platform."
+              description="The most booked services across the NeedSpire platform."
               action={
                 <Link
                   href="/services"

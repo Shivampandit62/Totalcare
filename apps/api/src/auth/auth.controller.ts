@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
-import { IsEmail, IsIn, IsOptional, IsString, Length } from 'class-validator';
+import { IsArray, IsEmail, IsIn, IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { CurrentUser } from './current-user.decorator';
@@ -26,6 +27,32 @@ class RegisterDto {
   @IsString()
   @Length(2, 120)
   organizationName?: string;
+
+  @IsOptional()
+  @IsIn(['CUSTOMER', 'PROVIDER'])
+  accountType?: 'CUSTOMER' | 'PROVIDER';
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  categoryIds?: string[];
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(60)
+  @Type(() => Number)
+  yearsExp?: number;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 120)
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 300)
+  address?: string;
 }
 
 class LoginDto {
@@ -82,6 +109,32 @@ class OtpRequestDto {
   @IsString()
   @Length(8, 20)
   phone?: string;
+
+  @IsOptional()
+  @IsIn(['CUSTOMER', 'PROVIDER'])
+  accountType?: 'CUSTOMER' | 'PROVIDER';
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  categoryIds?: string[];
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(60)
+  @Type(() => Number)
+  yearsExp?: number;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 120)
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 300)
+  address?: string;
 }
 
 class OtpVerifyDto {
@@ -114,6 +167,32 @@ class OtpVerifyDto {
   @IsString()
   @Length(2, 120)
   organizationName?: string;
+
+  @IsOptional()
+  @IsIn(['CUSTOMER', 'PROVIDER'])
+  accountType?: 'CUSTOMER' | 'PROVIDER';
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  categoryIds?: string[];
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(60)
+  @Type(() => Number)
+  yearsExp?: number;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 120)
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 300)
+  address?: string;
 }
 
 @Controller('auth')

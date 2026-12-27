@@ -10,6 +10,8 @@ export type WizardState = {
   time: string;
   address: string;
   notes: string;
+  providerProfileId: string | null;
+  providerName: string | null;
   couponInput: string;
   appliedCoupon: string | null;
   paymentMethod: PaymentMethod;
@@ -24,6 +26,7 @@ export const STEP_LABELS = [
   'Date',
   'Time',
   'Address',
+  'Provider',
   'Coupon',
   'Payment',
   'Confirmed',

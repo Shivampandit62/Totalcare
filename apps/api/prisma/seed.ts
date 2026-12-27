@@ -197,25 +197,25 @@ async function main() {
   }
   console.log('[seed] categories ok');
 
-  const adminEmail = 'admin@totalcare.io';
+  const adminEmail = 'admin@needspire.com';
   const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
   if (!existingAdmin) {
     const passwordHash = await bcrypt.hash('Admin123!', 10);
     const orgRole = await prisma.role.findUniqueOrThrow({ where: { name: 'ORG_ADMIN' } });
     const org = await prisma.organization.create({
-      data: { name: 'TotalCare HQ', slug: 'totalcare-hq' },
+      data: { name: 'NeedSpire HQ', slug: 'needspire-hq' },
     });
     await prisma.user.create({
       data: {
         email: adminEmail,
         passwordHash,
-        name: 'TotalCare Admin',
+        name: 'NeedSpire Admin',
         organizationId: org.id,
         emailVerified: new Date(),
         roles: { create: [{ roleId: orgRole.id }] },
       },
     });
-    console.log('[seed] admin user created (admin@totalcare.io / Admin123!)');
+    console.log('[seed] admin user created (admin@needspire.com / Admin123!)');
   }
 
   const providerEmail = 'provider@totalcare.io';
@@ -307,7 +307,7 @@ async function main() {
   }
 
   const settings = [
-    { key: 'site.name', value: 'TOTALCARE' },
+    { key: 'site.name', value: 'NeedSpire' },
     { key: 'site.tagline', value: 'EVERY NEED. ONE PLACE.' },
     { key: 'bookings.autoConfirm', value: false },
     { key: 'quotes.validityDays', value: 14 },

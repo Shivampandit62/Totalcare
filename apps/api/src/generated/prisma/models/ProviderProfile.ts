@@ -28,12 +28,16 @@ export type AggregateProviderProfile = {
 
 export type ProviderProfileAvgAggregateOutputType = {
   yearsExp: number | null
+  lat: number | null
+  lng: number | null
   ratingAvg: number | null
   ratingCount: number | null
 }
 
 export type ProviderProfileSumAggregateOutputType = {
   yearsExp: number | null
+  lat: number | null
+  lng: number | null
   ratingAvg: number | null
   ratingCount: number | null
 }
@@ -46,6 +50,10 @@ export type ProviderProfileMinAggregateOutputType = {
   bio: string | null
   yearsExp: number | null
   verifiedAt: Date | null
+  city: string | null
+  address: string | null
+  lat: number | null
+  lng: number | null
   ratingAvg: number | null
   ratingCount: number | null
   createdAt: Date | null
@@ -60,6 +68,10 @@ export type ProviderProfileMaxAggregateOutputType = {
   bio: string | null
   yearsExp: number | null
   verifiedAt: Date | null
+  city: string | null
+  address: string | null
+  lat: number | null
+  lng: number | null
   ratingAvg: number | null
   ratingCount: number | null
   createdAt: Date | null
@@ -74,8 +86,13 @@ export type ProviderProfileCountAggregateOutputType = {
   bio: number
   yearsExp: number
   verifiedAt: number
+  city: number
+  address: number
+  lat: number
+  lng: number
   ratingAvg: number
   ratingCount: number
+  categoryIds: number
   spaceIds: number
   createdAt: number
   updatedAt: number
@@ -85,12 +102,16 @@ export type ProviderProfileCountAggregateOutputType = {
 
 export type ProviderProfileAvgAggregateInputType = {
   yearsExp?: true
+  lat?: true
+  lng?: true
   ratingAvg?: true
   ratingCount?: true
 }
 
 export type ProviderProfileSumAggregateInputType = {
   yearsExp?: true
+  lat?: true
+  lng?: true
   ratingAvg?: true
   ratingCount?: true
 }
@@ -103,6 +124,10 @@ export type ProviderProfileMinAggregateInputType = {
   bio?: true
   yearsExp?: true
   verifiedAt?: true
+  city?: true
+  address?: true
+  lat?: true
+  lng?: true
   ratingAvg?: true
   ratingCount?: true
   createdAt?: true
@@ -117,6 +142,10 @@ export type ProviderProfileMaxAggregateInputType = {
   bio?: true
   yearsExp?: true
   verifiedAt?: true
+  city?: true
+  address?: true
+  lat?: true
+  lng?: true
   ratingAvg?: true
   ratingCount?: true
   createdAt?: true
@@ -131,8 +160,13 @@ export type ProviderProfileCountAggregateInputType = {
   bio?: true
   yearsExp?: true
   verifiedAt?: true
+  city?: true
+  address?: true
+  lat?: true
+  lng?: true
   ratingAvg?: true
   ratingCount?: true
+  categoryIds?: true
   spaceIds?: true
   createdAt?: true
   updatedAt?: true
@@ -233,8 +267,13 @@ export type ProviderProfileGroupByOutputType = {
   bio: string | null
   yearsExp: number | null
   verifiedAt: Date | null
+  city: string | null
+  address: string | null
+  lat: number | null
+  lng: number | null
   ratingAvg: number
   ratingCount: number
+  categoryIds: string[]
   spaceIds: string[]
   createdAt: Date
   updatedAt: Date
@@ -271,13 +310,19 @@ export type ProviderProfileWhereInput = {
   bio?: Prisma.StringNullableFilter<"ProviderProfile"> | string | null
   yearsExp?: Prisma.IntNullableFilter<"ProviderProfile"> | number | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"ProviderProfile"> | Date | string | null
+  city?: Prisma.StringNullableFilter<"ProviderProfile"> | string | null
+  address?: Prisma.StringNullableFilter<"ProviderProfile"> | string | null
+  lat?: Prisma.FloatNullableFilter<"ProviderProfile"> | number | null
+  lng?: Prisma.FloatNullableFilter<"ProviderProfile"> | number | null
   ratingAvg?: Prisma.FloatFilter<"ProviderProfile"> | number
   ratingCount?: Prisma.IntFilter<"ProviderProfile"> | number
+  categoryIds?: Prisma.StringNullableListFilter<"ProviderProfile">
   spaceIds?: Prisma.StringNullableListFilter<"ProviderProfile">
   createdAt?: Prisma.DateTimeFilter<"ProviderProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProviderProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   services?: Prisma.ServiceListRelationFilter
+  bookings?: Prisma.BookingListRelationFilter
   availability?: Prisma.ProviderAvailabilityListRelationFilter
 }
 
@@ -289,13 +334,19 @@ export type ProviderProfileOrderByWithRelationInput = {
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   yearsExp?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  lat?: Prisma.SortOrderInput | Prisma.SortOrder
+  lng?: Prisma.SortOrderInput | Prisma.SortOrder
   ratingAvg?: Prisma.SortOrder
   ratingCount?: Prisma.SortOrder
+  categoryIds?: Prisma.SortOrder
   spaceIds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   services?: Prisma.ServiceOrderByRelationAggregateInput
+  bookings?: Prisma.BookingOrderByRelationAggregateInput
   availability?: Prisma.ProviderAvailabilityOrderByRelationAggregateInput
 }
 
@@ -310,13 +361,19 @@ export type ProviderProfileWhereUniqueInput = Prisma.AtLeast<{
   bio?: Prisma.StringNullableFilter<"ProviderProfile"> | string | null
   yearsExp?: Prisma.IntNullableFilter<"ProviderProfile"> | number | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"ProviderProfile"> | Date | string | null
+  city?: Prisma.StringNullableFilter<"ProviderProfile"> | string | null
+  address?: Prisma.StringNullableFilter<"ProviderProfile"> | string | null
+  lat?: Prisma.FloatNullableFilter<"ProviderProfile"> | number | null
+  lng?: Prisma.FloatNullableFilter<"ProviderProfile"> | number | null
   ratingAvg?: Prisma.FloatFilter<"ProviderProfile"> | number
   ratingCount?: Prisma.IntFilter<"ProviderProfile"> | number
+  categoryIds?: Prisma.StringNullableListFilter<"ProviderProfile">
   spaceIds?: Prisma.StringNullableListFilter<"ProviderProfile">
   createdAt?: Prisma.DateTimeFilter<"ProviderProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProviderProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   services?: Prisma.ServiceListRelationFilter
+  bookings?: Prisma.BookingListRelationFilter
   availability?: Prisma.ProviderAvailabilityListRelationFilter
 }, "id" | "userId">
 
@@ -328,8 +385,13 @@ export type ProviderProfileOrderByWithAggregationInput = {
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   yearsExp?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  lat?: Prisma.SortOrderInput | Prisma.SortOrder
+  lng?: Prisma.SortOrderInput | Prisma.SortOrder
   ratingAvg?: Prisma.SortOrder
   ratingCount?: Prisma.SortOrder
+  categoryIds?: Prisma.SortOrder
   spaceIds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -351,8 +413,13 @@ export type ProviderProfileScalarWhereWithAggregatesInput = {
   bio?: Prisma.StringNullableWithAggregatesFilter<"ProviderProfile"> | string | null
   yearsExp?: Prisma.IntNullableWithAggregatesFilter<"ProviderProfile"> | number | null
   verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProviderProfile"> | Date | string | null
+  city?: Prisma.StringNullableWithAggregatesFilter<"ProviderProfile"> | string | null
+  address?: Prisma.StringNullableWithAggregatesFilter<"ProviderProfile"> | string | null
+  lat?: Prisma.FloatNullableWithAggregatesFilter<"ProviderProfile"> | number | null
+  lng?: Prisma.FloatNullableWithAggregatesFilter<"ProviderProfile"> | number | null
   ratingAvg?: Prisma.FloatWithAggregatesFilter<"ProviderProfile"> | number
   ratingCount?: Prisma.IntWithAggregatesFilter<"ProviderProfile"> | number
+  categoryIds?: Prisma.StringNullableListFilter<"ProviderProfile">
   spaceIds?: Prisma.StringNullableListFilter<"ProviderProfile">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProviderProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProviderProfile"> | Date | string
@@ -365,13 +432,19 @@ export type ProviderProfileCreateInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderProfileInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderProfileInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutProviderProfileInput
   availability?: Prisma.ProviderAvailabilityCreateNestedManyWithoutProviderProfileInput
 }
 
@@ -383,12 +456,18 @@ export type ProviderProfileUncheckedCreateInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderProfileInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderProfileInput
   availability?: Prisma.ProviderAvailabilityUncheckedCreateNestedManyWithoutProviderProfileInput
 }
 
@@ -399,13 +478,19 @@ export type ProviderProfileUpdateInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderProfileNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderProfileNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutProviderProfileNestedInput
   availability?: Prisma.ProviderAvailabilityUpdateManyWithoutProviderProfileNestedInput
 }
 
@@ -417,12 +502,18 @@ export type ProviderProfileUncheckedUpdateInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderProfileNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderProfileNestedInput
   availability?: Prisma.ProviderAvailabilityUncheckedUpdateManyWithoutProviderProfileNestedInput
 }
 
@@ -434,8 +525,13 @@ export type ProviderProfileCreateManyInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -448,8 +544,13 @@ export type ProviderProfileUpdateManyMutationInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -463,8 +564,13 @@ export type ProviderProfileUncheckedUpdateManyInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -483,8 +589,13 @@ export type ProviderProfileCountOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   yearsExp?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  lat?: Prisma.SortOrder
+  lng?: Prisma.SortOrder
   ratingAvg?: Prisma.SortOrder
   ratingCount?: Prisma.SortOrder
+  categoryIds?: Prisma.SortOrder
   spaceIds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -492,6 +603,8 @@ export type ProviderProfileCountOrderByAggregateInput = {
 
 export type ProviderProfileAvgOrderByAggregateInput = {
   yearsExp?: Prisma.SortOrder
+  lat?: Prisma.SortOrder
+  lng?: Prisma.SortOrder
   ratingAvg?: Prisma.SortOrder
   ratingCount?: Prisma.SortOrder
 }
@@ -504,6 +617,10 @@ export type ProviderProfileMaxOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   yearsExp?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  lat?: Prisma.SortOrder
+  lng?: Prisma.SortOrder
   ratingAvg?: Prisma.SortOrder
   ratingCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -518,6 +635,10 @@ export type ProviderProfileMinOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   yearsExp?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  lat?: Prisma.SortOrder
+  lng?: Prisma.SortOrder
   ratingAvg?: Prisma.SortOrder
   ratingCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -526,6 +647,8 @@ export type ProviderProfileMinOrderByAggregateInput = {
 
 export type ProviderProfileSumOrderByAggregateInput = {
   yearsExp?: Prisma.SortOrder
+  lat?: Prisma.SortOrder
+  lng?: Prisma.SortOrder
   ratingAvg?: Prisma.SortOrder
   ratingCount?: Prisma.SortOrder
 }
@@ -583,8 +706,20 @@ export type ProviderProfileUpdateOneWithoutServicesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderProfileUpdateToOneWithWhereWithoutServicesInput, Prisma.ProviderProfileUpdateWithoutServicesInput>, Prisma.ProviderProfileUncheckedUpdateWithoutServicesInput>
 }
 
+export type ProviderProfileCreatecategoryIdsInput = {
+  set: string[]
+}
+
 export type ProviderProfileCreatespaceIdsInput = {
   set: string[]
+}
+
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type FloatFieldUpdateOperationsInput = {
@@ -593,6 +728,11 @@ export type FloatFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type ProviderProfileUpdatecategoryIdsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type ProviderProfileUpdatespaceIdsInput = {
@@ -614,6 +754,22 @@ export type ProviderProfileUpdateOneRequiredWithoutAvailabilityNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderProfileUpdateToOneWithWhereWithoutAvailabilityInput, Prisma.ProviderProfileUpdateWithoutAvailabilityInput>, Prisma.ProviderProfileUncheckedUpdateWithoutAvailabilityInput>
 }
 
+export type ProviderProfileCreateNestedOneWithoutBookingsInput = {
+  create?: Prisma.XOR<Prisma.ProviderProfileCreateWithoutBookingsInput, Prisma.ProviderProfileUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.ProviderProfileCreateOrConnectWithoutBookingsInput
+  connect?: Prisma.ProviderProfileWhereUniqueInput
+}
+
+export type ProviderProfileUpdateOneWithoutBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProviderProfileCreateWithoutBookingsInput, Prisma.ProviderProfileUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.ProviderProfileCreateOrConnectWithoutBookingsInput
+  upsert?: Prisma.ProviderProfileUpsertWithoutBookingsInput
+  disconnect?: Prisma.ProviderProfileWhereInput | boolean
+  delete?: Prisma.ProviderProfileWhereInput | boolean
+  connect?: Prisma.ProviderProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderProfileUpdateToOneWithWhereWithoutBookingsInput, Prisma.ProviderProfileUpdateWithoutBookingsInput>, Prisma.ProviderProfileUncheckedUpdateWithoutBookingsInput>
+}
+
 export type ProviderProfileCreateWithoutUserInput = {
   id?: string
   displayName: string
@@ -621,12 +777,18 @@ export type ProviderProfileCreateWithoutUserInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceCreateNestedManyWithoutProviderProfileInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutProviderProfileInput
   availability?: Prisma.ProviderAvailabilityCreateNestedManyWithoutProviderProfileInput
 }
 
@@ -637,12 +799,18 @@ export type ProviderProfileUncheckedCreateWithoutUserInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderProfileInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderProfileInput
   availability?: Prisma.ProviderAvailabilityUncheckedCreateNestedManyWithoutProviderProfileInput
 }
 
@@ -669,12 +837,18 @@ export type ProviderProfileUpdateWithoutUserInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUpdateManyWithoutProviderProfileNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutProviderProfileNestedInput
   availability?: Prisma.ProviderAvailabilityUpdateManyWithoutProviderProfileNestedInput
 }
 
@@ -685,12 +859,18 @@ export type ProviderProfileUncheckedUpdateWithoutUserInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderProfileNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderProfileNestedInput
   availability?: Prisma.ProviderAvailabilityUncheckedUpdateManyWithoutProviderProfileNestedInput
 }
 
@@ -701,12 +881,18 @@ export type ProviderProfileCreateWithoutServicesInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderProfileInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutProviderProfileInput
   availability?: Prisma.ProviderAvailabilityCreateNestedManyWithoutProviderProfileInput
 }
 
@@ -718,11 +904,17 @@ export type ProviderProfileUncheckedCreateWithoutServicesInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderProfileInput
   availability?: Prisma.ProviderAvailabilityUncheckedCreateNestedManyWithoutProviderProfileInput
 }
 
@@ -749,12 +941,18 @@ export type ProviderProfileUpdateWithoutServicesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderProfileNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutProviderProfileNestedInput
   availability?: Prisma.ProviderAvailabilityUpdateManyWithoutProviderProfileNestedInput
 }
 
@@ -766,11 +964,17 @@ export type ProviderProfileUncheckedUpdateWithoutServicesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderProfileNestedInput
   availability?: Prisma.ProviderAvailabilityUncheckedUpdateManyWithoutProviderProfileNestedInput
 }
 
@@ -781,13 +985,19 @@ export type ProviderProfileCreateWithoutAvailabilityInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderProfileInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderProfileInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutProviderProfileInput
 }
 
 export type ProviderProfileUncheckedCreateWithoutAvailabilityInput = {
@@ -798,12 +1008,18 @@ export type ProviderProfileUncheckedCreateWithoutAvailabilityInput = {
   bio?: string | null
   yearsExp?: number | null
   verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
   ratingAvg?: number
   ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderProfileInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderProfileInput
 }
 
 export type ProviderProfileCreateOrConnectWithoutAvailabilityInput = {
@@ -829,13 +1045,19 @@ export type ProviderProfileUpdateWithoutAvailabilityInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderProfileNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderProfileNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutProviderProfileNestedInput
 }
 
 export type ProviderProfileUncheckedUpdateWithoutAvailabilityInput = {
@@ -846,12 +1068,122 @@ export type ProviderProfileUncheckedUpdateWithoutAvailabilityInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
   ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
   spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderProfileNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderProfileNestedInput
+}
+
+export type ProviderProfileCreateWithoutBookingsInput = {
+  id?: string
+  displayName: string
+  headline?: string | null
+  bio?: string | null
+  yearsExp?: number | null
+  verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
+  ratingAvg?: number
+  ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
+  spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProviderProfileInput
+  services?: Prisma.ServiceCreateNestedManyWithoutProviderProfileInput
+  availability?: Prisma.ProviderAvailabilityCreateNestedManyWithoutProviderProfileInput
+}
+
+export type ProviderProfileUncheckedCreateWithoutBookingsInput = {
+  id?: string
+  userId: string
+  displayName: string
+  headline?: string | null
+  bio?: string | null
+  yearsExp?: number | null
+  verifiedAt?: Date | string | null
+  city?: string | null
+  address?: string | null
+  lat?: number | null
+  lng?: number | null
+  ratingAvg?: number
+  ratingCount?: number
+  categoryIds?: Prisma.ProviderProfileCreatecategoryIdsInput | string[]
+  spaceIds?: Prisma.ProviderProfileCreatespaceIdsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderProfileInput
+  availability?: Prisma.ProviderAvailabilityUncheckedCreateNestedManyWithoutProviderProfileInput
+}
+
+export type ProviderProfileCreateOrConnectWithoutBookingsInput = {
+  where: Prisma.ProviderProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProviderProfileCreateWithoutBookingsInput, Prisma.ProviderProfileUncheckedCreateWithoutBookingsInput>
+}
+
+export type ProviderProfileUpsertWithoutBookingsInput = {
+  update: Prisma.XOR<Prisma.ProviderProfileUpdateWithoutBookingsInput, Prisma.ProviderProfileUncheckedUpdateWithoutBookingsInput>
+  create: Prisma.XOR<Prisma.ProviderProfileCreateWithoutBookingsInput, Prisma.ProviderProfileUncheckedCreateWithoutBookingsInput>
+  where?: Prisma.ProviderProfileWhereInput
+}
+
+export type ProviderProfileUpdateToOneWithWhereWithoutBookingsInput = {
+  where?: Prisma.ProviderProfileWhereInput
+  data: Prisma.XOR<Prisma.ProviderProfileUpdateWithoutBookingsInput, Prisma.ProviderProfileUncheckedUpdateWithoutBookingsInput>
+}
+
+export type ProviderProfileUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
+  spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProviderProfileNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutProviderProfileNestedInput
+  availability?: Prisma.ProviderAvailabilityUpdateManyWithoutProviderProfileNestedInput
+}
+
+export type ProviderProfileUncheckedUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  yearsExp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  ratingAvg?: Prisma.FloatFieldUpdateOperationsInput | number
+  ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryIds?: Prisma.ProviderProfileUpdatecategoryIdsInput | string[]
+  spaceIds?: Prisma.ProviderProfileUpdatespaceIdsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderProfileNestedInput
+  availability?: Prisma.ProviderAvailabilityUncheckedUpdateManyWithoutProviderProfileNestedInput
 }
 
 
@@ -861,11 +1193,13 @@ export type ProviderProfileUncheckedUpdateWithoutAvailabilityInput = {
 
 export type ProviderProfileCountOutputType = {
   services: number
+  bookings: number
   availability: number
 }
 
 export type ProviderProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   services?: boolean | ProviderProfileCountOutputTypeCountServicesArgs
+  bookings?: boolean | ProviderProfileCountOutputTypeCountBookingsArgs
   availability?: boolean | ProviderProfileCountOutputTypeCountAvailabilityArgs
 }
 
@@ -889,6 +1223,13 @@ export type ProviderProfileCountOutputTypeCountServicesArgs<ExtArgs extends runt
 /**
  * ProviderProfileCountOutputType without action
  */
+export type ProviderProfileCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingWhereInput
+}
+
+/**
+ * ProviderProfileCountOutputType without action
+ */
 export type ProviderProfileCountOutputTypeCountAvailabilityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ProviderAvailabilityWhereInput
 }
@@ -902,13 +1243,19 @@ export type ProviderProfileSelect<ExtArgs extends runtime.Types.Extensions.Inter
   bio?: boolean
   yearsExp?: boolean
   verifiedAt?: boolean
+  city?: boolean
+  address?: boolean
+  lat?: boolean
+  lng?: boolean
   ratingAvg?: boolean
   ratingCount?: boolean
+  categoryIds?: boolean
   spaceIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   services?: boolean | Prisma.ProviderProfile$servicesArgs<ExtArgs>
+  bookings?: boolean | Prisma.ProviderProfile$bookingsArgs<ExtArgs>
   availability?: boolean | Prisma.ProviderProfile$availabilityArgs<ExtArgs>
   _count?: boolean | Prisma.ProviderProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["providerProfile"]>
@@ -921,8 +1268,13 @@ export type ProviderProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   bio?: boolean
   yearsExp?: boolean
   verifiedAt?: boolean
+  city?: boolean
+  address?: boolean
+  lat?: boolean
+  lng?: boolean
   ratingAvg?: boolean
   ratingCount?: boolean
+  categoryIds?: boolean
   spaceIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -937,8 +1289,13 @@ export type ProviderProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   bio?: boolean
   yearsExp?: boolean
   verifiedAt?: boolean
+  city?: boolean
+  address?: boolean
+  lat?: boolean
+  lng?: boolean
   ratingAvg?: boolean
   ratingCount?: boolean
+  categoryIds?: boolean
   spaceIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -953,17 +1310,23 @@ export type ProviderProfileSelectScalar = {
   bio?: boolean
   yearsExp?: boolean
   verifiedAt?: boolean
+  city?: boolean
+  address?: boolean
+  lat?: boolean
+  lng?: boolean
   ratingAvg?: boolean
   ratingCount?: boolean
+  categoryIds?: boolean
   spaceIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProviderProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "displayName" | "headline" | "bio" | "yearsExp" | "verifiedAt" | "ratingAvg" | "ratingCount" | "spaceIds" | "createdAt" | "updatedAt", ExtArgs["result"]["providerProfile"]>
+export type ProviderProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "displayName" | "headline" | "bio" | "yearsExp" | "verifiedAt" | "city" | "address" | "lat" | "lng" | "ratingAvg" | "ratingCount" | "categoryIds" | "spaceIds" | "createdAt" | "updatedAt", ExtArgs["result"]["providerProfile"]>
 export type ProviderProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   services?: boolean | Prisma.ProviderProfile$servicesArgs<ExtArgs>
+  bookings?: boolean | Prisma.ProviderProfile$bookingsArgs<ExtArgs>
   availability?: boolean | Prisma.ProviderProfile$availabilityArgs<ExtArgs>
   _count?: boolean | Prisma.ProviderProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -979,6 +1342,7 @@ export type $ProviderProfilePayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     services: Prisma.$ServicePayload<ExtArgs>[]
+    bookings: Prisma.$BookingPayload<ExtArgs>[]
     availability: Prisma.$ProviderAvailabilityPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -989,8 +1353,13 @@ export type $ProviderProfilePayload<ExtArgs extends runtime.Types.Extensions.Int
     bio: string | null
     yearsExp: number | null
     verifiedAt: Date | null
+    city: string | null
+    address: string | null
+    lat: number | null
+    lng: number | null
     ratingAvg: number
     ratingCount: number
+    categoryIds: string[]
     spaceIds: string[]
     createdAt: Date
     updatedAt: Date
@@ -1390,6 +1759,7 @@ export interface Prisma__ProviderProfileClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   services<T extends Prisma.ProviderProfile$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProviderProfile$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bookings<T extends Prisma.ProviderProfile$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProviderProfile$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   availability<T extends Prisma.ProviderProfile$availabilityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProviderProfile$availabilityArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProviderAvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1427,8 +1797,13 @@ export interface ProviderProfileFieldRefs {
   readonly bio: Prisma.FieldRef<"ProviderProfile", 'String'>
   readonly yearsExp: Prisma.FieldRef<"ProviderProfile", 'Int'>
   readonly verifiedAt: Prisma.FieldRef<"ProviderProfile", 'DateTime'>
+  readonly city: Prisma.FieldRef<"ProviderProfile", 'String'>
+  readonly address: Prisma.FieldRef<"ProviderProfile", 'String'>
+  readonly lat: Prisma.FieldRef<"ProviderProfile", 'Float'>
+  readonly lng: Prisma.FieldRef<"ProviderProfile", 'Float'>
   readonly ratingAvg: Prisma.FieldRef<"ProviderProfile", 'Float'>
   readonly ratingCount: Prisma.FieldRef<"ProviderProfile", 'Int'>
+  readonly categoryIds: Prisma.FieldRef<"ProviderProfile", 'String[]'>
   readonly spaceIds: Prisma.FieldRef<"ProviderProfile", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"ProviderProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ProviderProfile", 'DateTime'>
@@ -1854,6 +2229,30 @@ export type ProviderProfile$servicesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.ServiceScalarFieldEnum | Prisma.ServiceScalarFieldEnum[]
+}
+
+/**
+ * ProviderProfile.bookings
+ */
+export type ProviderProfile$bookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Booking
+   */
+  select?: Prisma.BookingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Booking
+   */
+  omit?: Prisma.BookingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingInclude<ExtArgs> | null
+  where?: Prisma.BookingWhereInput
+  orderBy?: Prisma.BookingOrderByWithRelationInput | Prisma.BookingOrderByWithRelationInput[]
+  cursor?: Prisma.BookingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
 }
 
 /**

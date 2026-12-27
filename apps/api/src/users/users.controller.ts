@@ -8,7 +8,7 @@ import {
   Patch,
   Query,
 } from '@nestjs/common';
-import { IsOptional, IsString, Length } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, Length } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 
@@ -26,6 +26,10 @@ class UpdateUserDto {
   @IsOptional()
   @IsString()
   avatarUrl?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }
 
 const USER_SELECT = {
@@ -68,14 +72,24 @@ export class UsersController {
     if (!this.isAdmin(roles)) throw new ForbiddenException('Admin access required');
     const page = Math.max(1, Number(query.page || 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit || 20)));
+    const q = query.search?.trim();
+    const where = q
+      ? {
+          OR: [
+            { name: { contains: q, mode: 'insensitive' as const } },
+            { email: { contains: q, mode: 'insensitive' as const } },
+          ],
+        }
+      : undefined;
     const [items, total] = await Promise.all([
       this.prisma.user.findMany({
+        where,
         select: USER_SELECT,
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.user.count(),
+      this.prisma.user.count({ where }),
     ]);
     return {
       items: items.map(serialize),
@@ -104,12 +118,19 @@ export class UsersController {
     @CurrentUser('roles') roles: string[],
   ) {
     if (id !== me && !this.isAdmin(roles)) throw new ForbiddenException();
+    if (dto.isActive !== undefined && !this.isAdmin(roles)) {
+      throw new ForbiddenException('Admin access required to change active status');
+    }
+    if (dto.isActive === false && id === me) {
+      throw new ForbiddenException('You cannot suspend your own admin account');
+    }
     const user = await this.prisma.user.update({
       where: { id },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.phone !== undefined && { phone: dto.phone }),
         ...(dto.avatarUrl !== undefined && { avatarUrl: dto.avatarUrl }),
+        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
       },
       select: USER_SELECT,
     });

@@ -31,7 +31,7 @@ function ProCard() {
     <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card">
       <img
         src="/images/pro-portrait-1.jpg"
-        alt="Rahul M., a verified Totalcare AC technician"
+        alt="Rahul M., a verified NeedSpire AC technician"
         className="h-11 w-11 shrink-0 rounded-full object-cover"
         width={88}
         height={88}
@@ -106,7 +106,7 @@ export function Hero() {
           <div className="img-zoom relative overflow-hidden rounded-3xl border border-line shadow-float">
             <img
               src="/images/hero.jpg"
-              alt="A bright, spotless living room after a Totalcare deep clean"
+              alt="A bright, spotless living room after a NeedSpire deep clean"
               className="aspect-[4/3] w-full object-cover"
               width={1440}
               height={1080}
@@ -129,7 +129,7 @@ export function Hero() {
           <div className="absolute -bottom-6 right-4 hidden animate-pop-in items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-raised sm:flex">
             <img
               src="/images/pro-portrait-1.jpg"
-              alt="Rahul M., a verified Totalcare AC technician"
+              alt="Rahul M., a verified NeedSpire AC technician"
               className="h-11 w-11 rounded-full object-cover"
               width={88}
               height={88}

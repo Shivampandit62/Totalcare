@@ -66,11 +66,9 @@ export function RecentlyViewed({ services }: { services: ServiceItem[] }) {
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink">Recently viewed</h2>
         </div>
       </div>
-      <div className="hide-scroll -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {matched.map((s) => (
-          <div key={s.id} className="w-72 shrink-0 snap-start">
-            <ServiceCard service={s} compact />
-          </div>
+          <ServiceCard key={s.id} service={s} compact />
         ))}
       </div>
       <div className="mt-4">

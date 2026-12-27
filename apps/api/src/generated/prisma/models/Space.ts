@@ -844,14 +844,6 @@ export type SpaceCreatemediaIdsInput = {
   set: string[]
 }
 
-export type NullableFloatFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type SpaceUpdatemediaIdsInput = {
   set?: string[]
   push?: string | string[]

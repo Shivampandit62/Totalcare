@@ -3,15 +3,15 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
-  description: 'Terms of use for the Totalcare home-services marketplace.',
+  description: 'Terms of use for the NeedSpire home-services marketplace.',
 };
 
 const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: '1. Acceptance of these terms',
     p: [
-      'By creating an account, browsing the catalog or making a booking on Totalcare, you agree to these Terms & Conditions. If you do not agree, please do not use the platform.',
-      'These terms apply to customers, service professionals and any other visitor of the Totalcare website and application.',
+      'By creating an account, browsing the catalog or making a booking on NeedSpire, you agree to these Terms & Conditions. If you do not agree, please do not use the platform.',
+      'These terms apply to customers, service professionals and any other visitor of the NeedSpire website and application.',
     ],
   },
   {
@@ -32,7 +32,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: '4. Prices, quotes and payments',
     p: [
       'Prices shown on service listings are base estimates. Final amounts may vary with quantity, add-ons and any quoted items approved by you before the job starts.',
-      'Totalcare currently operates a simulated payments environment for demonstration purposes. Payment statuses shown in the app — such as paid, captured or refunded — are simulated; no real payment is processed and no real money is charged or returned through the platform at this stage.',
+      'NeedSpire currently operates a simulated payments environment for demonstration purposes. Payment statuses shown in the app — such as paid, captured or refunded — are simulated; no real payment is processed and no real money is charged or returned through the platform at this stage.',
     ],
   },
   {
@@ -51,21 +51,21 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: '7. Service professionals',
     p: [
-      'Professionals listed on Totalcare must complete verification, hold the licences and insurance required for their trade, and deliver services with reasonable skill and care.',
+      'Professionals listed on NeedSpire must complete verification, hold the licences and insurance required for their trade, and deliver services with reasonable skill and care.',
       'Professionals may accept, quote on or decline jobs, but once a job is confirmed they are expected to arrive within the agreed slot and complete the work as described.',
     ],
   },
   {
     h: '8. Acceptable use',
     p: [
-      'You must not misuse the platform — including scraping content, attempting unauthorized access, posting offensive material, manipulating reviews or using Totalcare for any unlawful purpose.',
+      'You must not misuse the platform — including scraping content, attempting unauthorized access, posting offensive material, manipulating reviews or using NeedSpire for any unlawful purpose.',
       'We may suspend or close accounts that violate these terms or create risk for other users.',
     ],
   },
   {
     h: '9. Liability',
     p: [
-      'To the maximum extent permitted by law, Totalcare is not liable for indirect or consequential losses arising from service delivery, availability of professionals or interruptions to the platform.',
+      'To the maximum extent permitted by law, NeedSpire is not liable for indirect or consequential losses arising from service delivery, availability of professionals or interruptions to the platform.',
       'Nothing in these terms limits liability that cannot be limited under applicable law.',
     ],
   },
@@ -92,7 +92,7 @@ export default function TermsPage() {
       </h1>
       <p className="mt-3 text-sm text-muted">Last updated: 17 December 2026</p>
       <p className="mt-6 text-sm leading-relaxed text-muted">
-        These terms govern your use of Totalcare — a marketplace for home services, spaces and
+        These terms govern your use of NeedSpire — a marketplace for home services, spaces and
         event arrangements. Please read them carefully; they explain what you can expect from us
         and what we expect from you.
       </p>

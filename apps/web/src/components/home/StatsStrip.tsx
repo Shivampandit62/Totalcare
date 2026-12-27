@@ -1,15 +1,18 @@
 import { Reveal } from '@/components/Reveal';
 
-const stats = [
-  { value: '50k+', label: 'Happy customers' },
-  { value: '4.8', label: 'Average rating' },
-  { value: '120+', label: 'Verified professionals' },
-  { value: '12', label: 'Service categories' },
-];
+export function StatsStrip({ categoryCount }: { categoryCount?: number }) {
+  const stats = [
+    { value: '50k+', label: 'Happy customers' },
+    { value: '4.8', label: 'Average rating' },
+    { value: '120+', label: 'Verified professionals' },
+    {
+      value: typeof categoryCount === 'number' ? String(categoryCount) : '—',
+      label: 'Active categories',
+    },
+  ];
 
-export function StatsStrip() {
   return (
-    <section className="relative overflow-hidden bg-ink">
+    <section className="relative overflow-hidden bg-dark-panel">
       <img
         src="/images/pro-team.jpg"
         alt=""
@@ -19,7 +22,7 @@ export function StatsStrip() {
         height={400}
         loading="lazy"
       />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/60" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-dark-panel via-dark-panel/90 to-dark-panel/60" />
 
       <div className="page-container relative py-10">
         <Reveal>

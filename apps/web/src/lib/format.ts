@@ -73,5 +73,8 @@ export function initials(name: string): string {
 }
 
 export function pluralize(count: number, singular: string, plural?: string): string {
-  return `${count} ${count === 1 ? singular : plural || `${singular}s`}`;
+  if (count === 1) return `${count} ${singular}`;
+  if (plural) return `${count} ${plural}`;
+  if (/[^aeiou]y$/i.test(singular)) return `${count} ${singular.slice(0, -1)}ies`;
+  return `${count} ${singular}s`;
 }

@@ -594,7 +594,7 @@ export function CouponStep({ state, set, subtotal, categorySlug }: CouponStepPro
           type="button"
           onClick={apply}
           disabled={!state.couponInput.trim()}
-          className="shrink-0 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-ink-soft disabled:opacity-40"
+          className="shrink-0 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-surface transition hover:bg-ink-soft disabled:opacity-40"
         >
           Apply
         </button>

@@ -27,6 +27,11 @@ export type OtpProfile = {
   name?: string;
   password?: string;
   phone?: string;
+  accountType?: 'CUSTOMER' | 'PROVIDER';
+  categoryIds?: string[];
+  yearsExp?: number;
+  city?: string;
+  address?: string;
 };
 
 type AuthState = {

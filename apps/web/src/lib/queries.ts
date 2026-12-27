@@ -63,10 +63,10 @@ export async function getServices(options: {
   if (options.featured) params.set('featured', 'true');
 
   try {
-    const data = await apiGet<Paginated<RawService>>(`/services?${params.toString()}`, 30);
-    if (data?.items?.length) {
+    const data = await apiGet<Paginated<RawService>>(`/services?${params.toString()}`, 0);
+    if (data?.items) {
       let items = data.items.map(normalizeService);
-      if (options.categorySlug) {
+      if (options.categorySlug && !options.categoryId) {
         items = items.filter(
           (s) => s.categorySlug === options.categorySlug || s.category === options.categorySlug,
         );
@@ -98,13 +98,14 @@ export async function getServices(options: {
 
 export async function getCategories(): Promise<{
   items: (ServiceCategoryItem & { image: string; description: string })[];
+  allItems?: (ServiceCategoryItem & { image: string; description: string })[];
   live: boolean;
 }> {
   let live = false;
   let apiItems: ServiceCategoryItem[] = [];
   try {
-    const data = await apiGet<{ items: ServiceCategoryItem[] }>('/services/categories', 60);
-    if (data?.items?.length) {
+    const data = await apiGet<{ items: ServiceCategoryItem[] }>('/services/categories', 0);
+    if (data && Array.isArray(data.items)) {
       apiItems = data.items;
       live = true;
     }
@@ -112,34 +113,60 @@ export async function getCategories(): Promise<{
     /* fallback */
   }
 
-  const merged = new Map<string, ServiceCategoryItem & { image: string; description: string }>();
-
-  for (const local of CATALOG_CATEGORIES) {
-    merged.set(local.slug, {
-      id: local.slug,
-      name: local.name,
-      slug: local.slug,
-      description: local.description,
-      image: local.image,
-      iconUrl: null,
-      sortOrder: merged.size,
-      isActive: true,
+  if (live) {
+    const enriched = apiItems.map((c) => {
+      const local = categoryBySlug(c.slug);
+      return {
+        ...c,
+        description: c.description || local?.description || '',
+        image: c.iconUrl || local?.image || categoryImage(c.slug),
+      };
     });
+
+    const subsByParent = new Map<string, (ServiceCategoryItem & { image: string; description: string })[]>();
+    for (const item of enriched) {
+      if (item.parentId) {
+        const list = subsByParent.get(item.parentId) || [];
+        list.push(item);
+        subsByParent.set(item.parentId, list);
+      }
+    }
+
+    const mainItems = enriched
+      .filter((c) => !c.parentId)
+      .map((main) => {
+        const children = subsByParent.get(main.id) || [];
+        const childServiceCount = children.reduce(
+          (sum, ch) => sum + (ch._count?.services ?? 0),
+          0,
+        );
+        return {
+          ...main,
+          children,
+          _count: {
+            services: (main._count?.services ?? 0) + childServiceCount,
+            children: children.length,
+          },
+        };
+      })
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+    return { items: mainItems, allItems: enriched, live: true };
   }
 
-  for (const c of apiItems) {
-    const local = categoryBySlug(c.slug);
-    const existing = merged.get(c.slug);
-    merged.set(c.slug, {
-      ...existing,
-      ...c,
-      description: c.description || local?.description || existing?.description || '',
-      image: c.iconUrl || local?.image || existing?.image || categoryImage(c.slug),
-      sortOrder: existing?.sortOrder ?? 100 + merged.size,
-    });
-  }
+  const fallback = CATALOG_CATEGORIES.map((local, idx) => ({
+    id: local.slug,
+    name: local.name,
+    slug: local.slug,
+    description: local.description,
+    image: local.image,
+    iconUrl: null,
+    sortOrder: idx,
+    isActive: true,
+    children: [],
+  }));
 
-  return { items: [...merged.values()].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)), live };
+  return { items: fallback, allItems: fallback, live: false };
 }
 
 export async function getCategoryBySlug(

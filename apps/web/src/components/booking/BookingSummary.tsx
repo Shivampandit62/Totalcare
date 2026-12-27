@@ -11,9 +11,17 @@ export type SummaryProps = {
   totals: Totals;
   selectedAddons: AddonOption[];
   couponCode: string | null;
+  providerName?: string | null;
 };
 
-function SummaryLines({ packageLabel, quantity, totals, selectedAddons, couponCode }: SummaryProps) {
+function SummaryLines({
+  packageLabel,
+  quantity,
+  totals,
+  selectedAddons,
+  couponCode,
+  providerName,
+}: SummaryProps) {
   return (
     <dl className="space-y-2 text-sm">
       <div className="flex items-center justify-between gap-3">
@@ -32,6 +40,12 @@ function SummaryLines({ packageLabel, quantity, totals, selectedAddons, couponCo
         <div className="flex items-center justify-between gap-3">
           <dt className="min-w-0 truncate text-success">Coupon {couponCode}</dt>
           <dd className="shrink-0 font-bold text-success">−{money(totals.discount)}</dd>
+        </div>
+      ) : null}
+      {providerName ? (
+        <div className="flex items-center justify-between gap-3">
+          <dt className="min-w-0 truncate text-muted">Professional</dt>
+          <dd className="shrink-0 font-bold text-ink">{providerName}</dd>
         </div>
       ) : null}
       <div className="flex items-center justify-between gap-3 border-t border-line-soft pt-2.5">

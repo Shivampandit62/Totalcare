@@ -30,7 +30,16 @@ type OtpRecord = {
   attempts: number;
   requestWindowStart: string;
   requestCount: number;
-  pending?: { name: string; passwordHash: string; phone?: string | null };
+  pending?: {
+    name: string;
+    passwordHash: string;
+    phone?: string | null;
+    accountType?: 'CUSTOMER' | 'PROVIDER';
+    categoryIds?: string[];
+    yearsExp?: number | null;
+    city?: string | null;
+    address?: string | null;
+  };
 };
 
 export interface OtpRequestResult {
@@ -115,6 +124,11 @@ export class AuthService {
     name: string;
     phone?: string;
     organizationName?: string;
+    accountType?: 'CUSTOMER' | 'PROVIDER';
+    categoryIds?: string[];
+    yearsExp?: number;
+    city?: string;
+    address?: string;
   }): Promise<AuthResult> {
     const email = input.email.toLowerCase().trim();
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -122,6 +136,14 @@ export class AuthService {
 
     if (!input.password || input.password.length < 8) {
       throw new BadRequestException('Password must be at least 8 characters');
+    }
+
+    const isProvider = input.accountType === 'PROVIDER';
+    const cleanCategoryIds = Array.isArray(input.categoryIds)
+      ? [...new Set(input.categoryIds.map((id) => id.trim()).filter(Boolean))]
+      : [];
+    if (isProvider && cleanCategoryIds.length === 0) {
+      throw new BadRequestException('Please select at least one service category.');
     }
 
     const passwordHash = await bcrypt.hash(input.password, 10);
@@ -135,10 +157,14 @@ export class AuthService {
       organizationId = org.id;
     }
 
-    const customerRole = await this.prisma.role.upsert({
-      where: { name: 'CUSTOMER' },
+    const roleName = isProvider ? 'PROVIDER' : 'CUSTOMER';
+    const targetRole = await this.prisma.role.upsert({
+      where: { name: roleName },
       update: {},
-      create: { name: 'CUSTOMER', description: 'Default customer role' },
+      create: {
+        name: roleName,
+        description: isProvider ? 'Service or space provider' : 'Default customer role',
+      },
     });
 
     const user = await this.prisma.user.create({
@@ -148,7 +174,23 @@ export class AuthService {
         name: input.name.trim(),
         phone: input.phone?.trim() || null,
         organizationId,
-        roles: { create: [{ roleId: customerRole.id }] },
+        roles: { create: [{ roleId: targetRole.id }] },
+        ...(isProvider
+          ? {
+              providerProfile: {
+                create: {
+                  displayName: input.name.trim(),
+                  categoryIds: cleanCategoryIds,
+                  yearsExp: input.yearsExp ?? 1,
+                  city: input.city?.trim() || 'Mumbai',
+                  address: input.address?.trim() || input.city?.trim() || 'Mumbai',
+                  lat: 19.1197,
+                  lng: 72.8464,
+                  headline: 'NeedSpire Service Professional',
+                },
+              },
+            }
+          : {}),
       },
       include: { roles: { include: { role: true } } },
     });
@@ -379,6 +421,11 @@ export class AuthService {
     name?: string;
     password?: string;
     phone?: string;
+    accountType?: 'CUSTOMER' | 'PROVIDER';
+    categoryIds?: string[];
+    yearsExp?: number;
+    city?: string;
+    address?: string;
   }): Promise<OtpRequestResult> {
     const email = input.email.toLowerCase().trim();
     const purpose = input.purpose;
@@ -439,6 +486,12 @@ export class AuthService {
       if (!input.name || input.name.trim().length < 2) {
         throw new BadRequestException('Please provide your full name');
       }
+      if (
+        input.accountType === 'PROVIDER' &&
+        (!Array.isArray(input.categoryIds) || input.categoryIds.filter(Boolean).length === 0)
+      ) {
+        throw new BadRequestException('Please select at least one service category.');
+      }
     }
 
     const code = String(randomInt(100000, 1000000));
@@ -458,6 +511,13 @@ export class AuthService {
               name: input.name!.trim(),
               passwordHash: await bcrypt.hash(input.password!, 10),
               phone: input.phone?.trim() || null,
+              accountType: input.accountType === 'PROVIDER' ? 'PROVIDER' : 'CUSTOMER',
+              categoryIds: Array.isArray(input.categoryIds)
+                ? [...new Set(input.categoryIds.map((id) => id.trim()).filter(Boolean))]
+                : [],
+              yearsExp: typeof input.yearsExp === 'number' ? input.yearsExp : null,
+              city: input.city?.trim() || null,
+              address: input.address?.trim() || null,
             },
           }
         : {}),
@@ -589,10 +649,15 @@ export class AuthService {
       });
     }
 
-    const customerRole = await this.prisma.role.upsert({
-      where: { name: 'CUSTOMER' },
+    const isProvider = record.pending.accountType === 'PROVIDER';
+    const roleName = isProvider ? 'PROVIDER' : 'CUSTOMER';
+    const targetRole = await this.prisma.role.upsert({
+      where: { name: roleName },
       update: {},
-      create: { name: 'CUSTOMER', description: 'Default customer role' },
+      create: {
+        name: roleName,
+        description: isProvider ? 'Service or space provider' : 'Default customer role',
+      },
     });
 
     let organizationId: string | null = null;
@@ -611,7 +676,23 @@ export class AuthService {
         phone: record.pending.phone ?? null,
         emailVerified: new Date(),
         organizationId,
-        roles: { create: [{ roleId: customerRole.id }] },
+        roles: { create: [{ roleId: targetRole.id }] },
+        ...(isProvider
+          ? {
+              providerProfile: {
+                create: {
+                  displayName: record.pending.name,
+                  categoryIds: record.pending.categoryIds ?? [],
+                  yearsExp: record.pending.yearsExp ?? 1,
+                  city: record.pending.city || 'Mumbai',
+                  address: record.pending.address || record.pending.city || 'Mumbai',
+                  lat: 19.1197,
+                  lng: 72.8464,
+                  headline: 'NeedSpire Service Professional',
+                },
+              },
+            }
+          : {}),
       },
       include: { roles: { include: { role: true } } },
     });

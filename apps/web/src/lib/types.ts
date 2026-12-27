@@ -4,9 +4,12 @@ export type ServiceCategoryItem = {
   slug: string;
   description?: string | null;
   iconUrl?: string | null;
+  parentId?: string | null;
+  parent?: { id: string; name: string; slug: string } | null;
+  children?: ServiceCategoryItem[];
   sortOrder?: number;
   isActive?: boolean;
-  _count?: { services: number };
+  _count?: { services: number; children?: number };
 };
 
 export type ServiceReview = {

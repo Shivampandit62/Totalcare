@@ -1,4 +1,4 @@
-export const APP_NAME = 'TOTALCARE';
+export const APP_NAME = 'NeedSpire';
 export const APP_TAGLINE = 'EVERY NEED. ONE PLACE.';
 
 export enum BookingStatus {

@@ -47,7 +47,7 @@ export function ServiceShowcase({ services }: { services: ServiceItem[] }) {
 
   return (
     <div>
-      <div className="mb-6 flex gap-2 overflow-x-auto no-scrollbar" role="tablist">
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -58,7 +58,7 @@ export function ServiceShowcase({ services }: { services: ServiceItem[] }) {
             className={cn(
               'shrink-0 rounded-full px-4 py-2 text-sm font-bold transition',
               tab === t.key
-                ? 'bg-ink text-white'
+                ? 'bg-ink text-surface'
                 : 'border border-line bg-surface text-ink-soft hover:border-ink hover:text-ink',
             )}
           >

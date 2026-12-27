@@ -4,7 +4,7 @@ import { ForgotPasswordForm } from '@/components/ForgotPasswordForm';
 
 export const metadata: Metadata = {
   title: 'Forgot password',
-  description: 'Reset your Totalcare account password.',
+  description: 'Reset your NeedSpire account password.',
 };
 
 export default function ForgotPasswordPage() {

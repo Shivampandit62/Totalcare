@@ -39,6 +39,10 @@ class CreateBookingDto {
   @IsNumber()
   @Type(() => Number)
   quantity?: number;
+
+  @IsOptional()
+  @IsString()
+  providerProfileId?: string;
 }
 
 class UpdateStatusDto {
@@ -97,6 +101,7 @@ export class BookingsController {
         data: {
           serviceId: dto.serviceId,
           customerId: userId,
+          ...(dto.providerProfileId ? { providerProfileId: dto.providerProfileId } : {}),
           slotStart,
           slotEnd,
           address: dto.address,
@@ -105,7 +110,10 @@ export class BookingsController {
           quotedTotal,
           status: 'PENDING',
         },
-        include: { service: true },
+        include: {
+          service: true,
+          providerProfile: { select: { userId: true } },
+        },
       });
       await tx.bookingHistory.create({
         data: { bookingId: created.id, status: 'PENDING', note: 'Booking created', changedBy: userId },
@@ -118,6 +126,16 @@ export class BookingsController {
           data: { bookingId: created.id },
         },
       });
+      if (created.providerProfile?.userId && created.providerProfile.userId !== userId) {
+        await tx.notification.create({
+          data: {
+            userId: created.providerProfile.userId,
+            title: 'New booking request',
+            body: `You received a new booking request for "${service.title}".`,
+            data: { bookingId: created.id },
+          },
+        });
+      }
       return created;
     });
 
@@ -132,7 +150,11 @@ export class BookingsController {
       ? {}
       : roles.includes('PROVIDER')
         ? {
-            OR: [{ customerId: userId }, { service: { providerProfile: { userId } } }],
+            OR: [
+              { customerId: userId },
+              { providerProfile: { userId } },
+              { service: { providerProfile: { userId } } },
+            ],
           }
         : { customerId: userId };
     const where: Prisma.BookingWhereInput = {
@@ -148,7 +170,8 @@ export class BookingsController {
         orderBy: { createdAt: 'desc' },
         include: {
           service: { select: { id: true, title: true, slug: true } },
-          customer: { select: { id: true, name: true, email: true } },
+          customer: { select: { id: true, name: true, email: true, phone: true } },
+          providerProfile: { select: { id: true, displayName: true, city: true } },
           payment: { select: { id: true, status: true, amount: true } },
         },
       }),
@@ -162,7 +185,8 @@ export class BookingsController {
     const booking = await this.prisma.booking.findUnique({
       where: { id },
       include: {
-        service: { include: { category: true } },
+        service: { include: { category: true, providerProfile: { select: { userId: true } } } },
+        providerProfile: { select: { userId: true } },
         customer: { select: { id: true, name: true, email: true, phone: true } },
         quotes: { include: { items: true }, orderBy: { createdAt: 'desc' } },
         payment: { include: { refunds: true } },
@@ -170,15 +194,31 @@ export class BookingsController {
       },
     });
     if (!booking) throw new NotFoundException('Booking not found');
-    if (booking.customerId !== userId && !canSeeAll(roles)) throw new ForbiddenException();
+    const isAssignedProvider =
+      booking.providerProfile?.userId === userId ||
+      booking.service.providerProfile?.userId === userId;
+    if (booking.customerId !== userId && !isAssignedProvider && !canSeeAll(roles)) {
+      throw new ForbiddenException();
+    }
     return booking;
   }
 
   @Get(':id/history')
   async history(@Param('id') id: string, @CurrentUser('id') userId: string, @CurrentUser('roles') roles: string[]) {
-    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    const booking = await this.prisma.booking.findUnique({
+      where: { id },
+      include: {
+        providerProfile: { select: { userId: true } },
+        service: { include: { providerProfile: { select: { userId: true } } } },
+      },
+    });
     if (!booking) throw new NotFoundException('Booking not found');
-    if (booking.customerId !== userId && !canSeeAll(roles)) throw new ForbiddenException();
+    const isAssignedProvider =
+      booking.providerProfile?.userId === userId ||
+      booking.service.providerProfile?.userId === userId;
+    if (booking.customerId !== userId && !isAssignedProvider && !canSeeAll(roles)) {
+      throw new ForbiddenException();
+    }
     const items = await this.prisma.bookingHistory.findMany({
       where: { bookingId: id },
       orderBy: { createdAt: 'desc' },
@@ -195,13 +235,17 @@ export class BookingsController {
   ) {
     const booking = await this.prisma.booking.findUnique({
       where: { id },
-      include: { service: { include: { providerProfile: true } } },
+      include: {
+        providerProfile: true,
+        service: { include: { providerProfile: true } },
+      },
     });
     if (!booking) throw new NotFoundException('Booking not found');
 
     const isAdmin = canSeeAll(roles);
     const isOwner = booking.customerId === userId;
     const isProvider =
+      booking.providerProfile?.userId === userId ||
       booking.service.providerProfile?.userId === userId;
 
     if (!isAdmin && !isOwner && !isProvider) throw new ForbiddenException();
@@ -233,10 +277,12 @@ export class BookingsController {
           data: { bookingId: id },
         },
       });
-      if (booking.service.providerProfile) {
+      const notifyProviderUserId =
+        booking.providerProfile?.userId ?? booking.service.providerProfile?.userId;
+      if (notifyProviderUserId && notifyProviderUserId !== booking.customerId) {
         await tx.notification.create({
           data: {
-            userId: booking.service.providerProfile.userId,
+            userId: notifyProviderUserId,
             title: `Booking ${dto.status.toLowerCase()}`,
             body: `Booking for "${booking.service.title}" is now ${dto.status}.`,
             data: { bookingId: id },

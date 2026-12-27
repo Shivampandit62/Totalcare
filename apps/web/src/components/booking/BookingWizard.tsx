@@ -21,6 +21,7 @@ import {
   ServiceStep,
   TimeStep,
 } from './steps';
+import { ProviderStep } from './ProviderStep';
 
 export type BookingWizardProps = {
   serviceId: string;
@@ -43,6 +44,8 @@ const initialState: WizardState = {
   time: '',
   address: '',
   notes: '',
+  providerProfileId: null,
+  providerName: null,
   couponInput: '',
   appliedCoupon: null,
   paymentMethod: 'upi',
@@ -177,6 +180,7 @@ export function BookingWizard({
     totals,
     selectedAddons,
     couponCode: state.appliedCoupon,
+    providerName: state.providerName,
   };
 
   function set<K extends keyof WizardState>(key: K, value: WizardState[K]) {
@@ -221,6 +225,12 @@ export function BookingWizard({
       return null;
     }
     if (index === 6) {
+      if (!state.providerProfileId) {
+        return 'Select a nearby service professional to continue';
+      }
+      return null;
+    }
+    if (index === 7) {
       const typed = state.couponInput.trim().toUpperCase();
       if (!typed) return null;
       if (state.appliedCoupon && typed === state.appliedCoupon.toUpperCase()) return null;
@@ -276,6 +286,7 @@ export function BookingWizard({
       if (!bookingId) {
         const created = await apiPost<CreatedBooking>('/bookings', {
           serviceId,
+          ...(state.providerProfileId ? { providerProfileId: state.providerProfileId } : {}),
           slotStart: buildSlotStart(state.date, state.time).toISOString(),
           slotEnd: buildSlotEnd(state.date, state.time, durationMinutes).toISOString(),
           address: state.address.trim(),
@@ -368,6 +379,8 @@ export function BookingWizard({
       case 5:
         return <AddressStep state={state} set={set} />;
       case 6:
+        return <ProviderStep serviceId={serviceId} state={state} set={set} />;
+      case 7:
         return (
           <CouponStep
             state={state}
@@ -376,7 +389,7 @@ export function BookingWizard({
             categorySlug={categorySlug}
           />
         );
-      case 7:
+      case 8:
         return (
           <PaymentStep
             state={state}
@@ -476,7 +489,7 @@ export function BookingWizard({
               >
                 Back
               </button>
-              {step <= 6 ? (
+              {step <= 7 ? (
                 <button
                   type="button"
                   onClick={goNext}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useAuth,
+  type AuthUser,
   type OtpPurpose,
   type OtpProfile,
   type OtpRequestResult,
@@ -17,7 +18,7 @@ type Props = {
   title?: string;
   hint?: string;
   /** Called after the account/session is established. */
-  onSuccess?: () => void;
+  onSuccess?: (user?: AuthUser) => void;
   /** Return to the email step. */
   onBack: () => void;
 };
@@ -70,9 +71,9 @@ export function OtpScreen({
       setError(null);
       setNotice(null);
       try {
-        await verifyOtp(email, value, purpose, profile);
+        const verifiedUser = await verifyOtp(email, value, purpose, profile);
         setSuccess(true);
-        onSuccess?.();
+        onSuccess?.(verifiedUser);
       } catch (err) {
         const e = err as Error & { code?: string };
         setError(e.message || 'Verification failed');

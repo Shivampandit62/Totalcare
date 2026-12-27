@@ -3,8 +3,8 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { TicketForm } from '@/components/TicketForm';
 
 export const metadata: Metadata = {
-  title: 'Support — TOTALCARE',
-  description: 'Raise a support ticket or reach the TOTALCARE team about bookings and accounts.',
+  title: 'Support',
+  description: 'Raise a support ticket or reach the NeedSpire team about bookings and accounts.',
 };
 
 export default async function SupportPage({
@@ -31,16 +31,16 @@ export default async function SupportPage({
               <dt className="text-sm font-bold text-ink">Email</dt>
               <dd className="mt-1 text-sm">
                 <a
-                  href="mailto:support@totalcare.io"
+                  href="mailto:support@needspire.io"
                   className="text-brand transition hover:underline"
                 >
-                  support@totalcare.io
+                  support@needspire.io
                 </a>
               </dd>
             </div>
             <div>
               <dt className="text-sm font-bold text-ink">Hours</dt>
-              <dd className="mt-1 text-sm text-muted">Mon–Sat, 9:00–21:00 local time</dd>
+              <dd className="mt-1 text-sm text-muted">Mon–Sun, 8 am – 10 pm local time</dd>
             </div>
             <div>
               <dt className="text-sm font-bold text-ink">Ticket portal</dt>

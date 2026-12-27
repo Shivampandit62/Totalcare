@@ -112,6 +112,64 @@ export function categoryBySlug(slug: string | null | undefined): CatalogCategory
 }
 
 const CATEGORY_SLUG_IMAGES: Record<string, string> = {
+  // 45 Master Categories — each mapped to its own work-related image
+  'home-repair-maintenance': '/images/electrician.jpg',
+  'appliance-repair-servicing': '/images/appliance.jpg',
+  'cleaning-hygiene': '/images/cleaning.jpg',
+  'pest-control': '/images/categories/pest-control.jpg',
+  'construction-renovation': '/images/categories/construction-renovation.jpg',
+  'interior-design-furniture': '/images/home-interior.jpg',
+  'gardening-landscaping': '/images/categories/gardening-landscaping.jpg',
+  'utilities-energy-services': '/images/categories/utilities-energy-services.jpg',
+  'beauty-personal-grooming': '/images/salon-3.jpg',
+  'fitness-sports': '/images/categories/fitness-sports.jpg',
+  'healthcare-clinical-support': '/images/categories/healthcare-clinical-support.jpg',
+  'wellness-preventive-care': '/images/yoga.jpg',
+  'childcare-family-support': '/images/categories/childcare-family-support.jpg',
+  'elder-care-daily-living': '/images/categories/elder-care-daily-living.jpg',
+  'personal-assistance-errands': '/images/assistance.jpg',
+  'laundry-tailoring-textile-care': '/images/categories/laundry-tailoring-textile-care.jpg',
+  'pet-care-animal-services': '/images/categories/pet-care-animal-services.jpg',
+  'food-meal-services': '/images/chef.jpg',
+  'events-wedding-services': '/images/wedding-decor.jpg',
+  'photography-video-studios': '/images/photography.jpg',
+  'travel-tourism': '/images/categories/travel-tourism.svg',
+  'passenger-transport': '/images/categories/passenger-transport.jpg',
+  'courier-logistics': '/images/categories/courier-logistics.jpg',
+  'automobile-services': '/images/hero-technician.jpg',
+  'packers-movers-relocation': '/images/movers.jpg',
+  'equipment-asset-rentals': '/images/categories/equipment-asset-rentals.svg',
+  'real-estate-property': '/images/home-keys.jpg',
+  'space-venue-booking': '/images/event-2.jpg',
+  'office-facility-management': '/images/pro-team.jpg',
+  'security-safety-services': '/images/categories/security-safety-services.svg',
+  'it-electronics-networking': '/images/categories/it-electronics-networking.svg',
+  'digital-creative-marketing': '/images/categories/digital-creative-marketing.svg',
+  'business-startup-support': '/images/categories/business-startup-support.svg',
+  'finance-tax-accounting': '/images/categories/finance-tax-accounting.svg',
+  'legal-documentation': '/images/categories/legal-documentation.svg',
+  'education-skill-development': '/images/categories/education-skill-development.svg',
+  'career-recruitment': '/images/categories/career-recruitment.svg',
+  'personal-goods-repair': '/images/carpenter-2.jpg',
+  'industrial-technical-services': '/images/categories/industrial-technical-services.svg',
+  'agriculture-rural-services': '/images/categories/agriculture-rural-services.svg',
+  'waste-recycling-sustainability': '/images/categories/waste-recycling-sustainability.svg',
+  'emergency-urgent-assistance': '/images/categories/emergency-urgent-assistance.svg',
+  'accessibility-inclusive-services': '/images/categories/accessibility-inclusive-services.svg',
+  'language-translation-localization': '/images/categories/language-translation-localization.svg',
+  'print-signage-promotional-services': '/images/categories/print-signage-promotional-services.svg',
+
+  // Subcategory overrides where a distinct photo exists
+  'home-repair-maintenance--electrical': '/images/electrician-2.jpg',
+  'home-repair-maintenance--plumbing': '/images/plumbing.jpg',
+  'home-repair-maintenance--carpentry-handyman': '/images/carpenter.jpg',
+  'appliance-repair-servicing--cooling-climate': '/images/ac-repair.jpg',
+  'appliance-repair-servicing--kitchen-appliances': '/images/appliance-2.jpg',
+  'cleaning-hygiene--specialized-cleaning': '/images/cleaning-2.jpg',
+  'construction-renovation--finishes-protection': '/images/painting.jpg',
+  'food-meal-services--food-service-operations': '/images/catering.jpg',
+
+  // Legacy aliases
   'moving-logistics': '/images/movers.jpg',
   photography: '/images/photography.jpg',
   wellness: '/images/yoga.jpg',
@@ -143,9 +201,13 @@ const CATEGORY_KEYWORDS: [RegExp, string][] = [
 
 export function categoryImage(slug: string | null | undefined): string {
   if (!slug) return '/images/home-keys.jpg';
+  if (CATEGORY_SLUG_IMAGES[slug]) return CATEGORY_SLUG_IMAGES[slug];
+  if (slug.includes('--')) {
+    const parentSlug = slug.split('--')[0];
+    if (CATEGORY_SLUG_IMAGES[parentSlug]) return CATEGORY_SLUG_IMAGES[parentSlug];
+  }
   const direct = categoryBySlug(slug);
   if (direct) return direct.image;
-  if (CATEGORY_SLUG_IMAGES[slug]) return CATEGORY_SLUG_IMAGES[slug];
   const hit = CATEGORY_KEYWORDS.find(([re]) => re.test(slug));
   if (hit) return hit[1];
   return '/images/home-keys.jpg';
@@ -195,9 +257,9 @@ const TITLE_KEYWORDS: [RegExp, string][] = [
   [/\bac\b|air[- ]?condition/i, '/images/ac-2.jpg'],
   [/plumb|leak|drain|tap|faucet/i, '/images/plumbing-2.jpg'],
   [/electric|wiring|switchboard|fan install/i, '/images/electrician-3.jpg'],
-  [/carpenter|furniture|wardrobe|door repair/i, '/images/carpenter-2.jpg'],
+  [/carpenter|wardrobe|door repair/i, '/images/carpenter-2.jpg'],
   [/paint|wall paint/i, '/images/painting-2.jpg'],
-  [/salon|hair|makeup|skin|grooming/i, '/images/salon-3.jpg'],
+  [/salon|hair|makeup|skin|grooming|styling|saree|drap|bridal|facial|manicure|pedicure|waxing|beard/i, '/images/salon-3.jpg'],
   [/cook|chef|meal/i, '/images/chef.jpg'],
   [/wash(ing)? machine|fridge|refrigerat|appliance|tv repair/i, '/images/appliance-2.jpg'],
   [/tent|stage|event/i, '/images/event-2.jpg'],
@@ -232,11 +294,5 @@ export function serviceImage(service: {
   const slug = service.categorySlug || catObjectSlug || catString;
   if (!slug) return '/images/home-keys.jpg';
 
-  const bySlug = categoryBySlug(slug);
-  if (bySlug) return bySlug.image;
-
-  const byName = CATALOG_CATEGORIES.find(
-    (c) => c.name.toLowerCase() === slug.toLowerCase(),
-  );
-  return byName?.image ?? '/images/home-keys.jpg';
+  return categoryImage(slug);
 }

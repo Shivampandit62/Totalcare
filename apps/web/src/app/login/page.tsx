@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthForm } from '@/components/AuthForm';
+import { AuthVisualPanel } from '@/components/AuthVisualPanel';
 
 export const metadata: Metadata = {
-  title: 'Log in — TOTALCARE',
+  title: 'Log in',
 };
 
 export default async function LoginPage({
@@ -13,16 +14,29 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-16">
-      <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand">Welcome back</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink">Log in</h1>
-      <p className="mt-2 text-sm text-muted">
-        No account?{' '}
-        <Link href="/register" className="font-bold text-brand transition hover:underline">
-          Register
-        </Link>
-      </p>
-      <AuthForm mode="login" next={next} />
+    <main className="grid h-[calc(100vh-4rem-1px)] overflow-hidden lg:grid-cols-[1.08fr_0.92fr]">
+      {/* Left: Full-bleed modern photography reel */}
+      <AuthVisualPanel />
+
+      {/* Right: Clean elevated login card */}
+      <div className="flex flex-col items-center justify-center bg-surface px-5 py-4 sm:px-8">
+        <div className="w-full max-w-md rounded-3xl border border-line bg-mist/70 p-6 shadow-raised sm:p-8">
+          <span className="inline-flex rounded-full border border-brand-line bg-brand-soft px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand">
+            Welcome back
+          </span>
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            Log in
+          </h1>
+          <p className="mt-1.5 text-sm text-muted">
+            New to NeedSpire?{' '}
+            <Link href="/register" className="font-bold text-brand transition hover:underline">
+              Create account
+            </Link>
+          </p>
+
+          <AuthForm mode="login" next={next} />
+        </div>
+      </div>
     </main>
   );
 }

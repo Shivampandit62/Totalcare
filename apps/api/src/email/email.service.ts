@@ -17,15 +17,15 @@ export interface SendResult {
   reason?: string;
 }
 
-const BRAND = '#6d28d9';
+const BRAND = '#801824';
 
 const HEADINGS: Record<OtpPurpose, { title: string; line: string }> = {
-  login: { title: 'Your login code', line: 'Use this code to finish signing in to TOTALCARE.' },
+  login: { title: 'Your login code', line: 'Use this code to finish signing in to NeedSpire.' },
   register: {
     title: 'Verify your email',
-    line: 'Use this code to verify your email and create your TOTALCARE account.',
+    line: 'Use this code to verify your email and create your NeedSpire account.',
   },
-  reset: { title: 'Your password reset code', line: 'Use this code to reset your TOTALCARE password.' },
+  reset: { title: 'Your password reset code', line: 'Use this code to reset your NeedSpire password.' },
 };
 
 @Injectable()
@@ -43,13 +43,13 @@ export class EmailService {
     return (
       process.env.EMAIL_FROM ||
       process.env.RESEND_FROM ||
-      'TOTALCARE <onboarding@resend.dev>'
+      'NeedSpire <onboarding@resend.dev>'
     );
   }
 
   async sendOtp(input: OtpMailInput): Promise<SendResult> {
     const html = this.otpTemplate(input);
-    const subject = `${input.code} is your TOTALCARE ${input.purpose === 'register' ? 'verification' : input.purpose === 'reset' ? 'reset' : 'login'} code`;
+    const subject = `${input.code} is your NeedSpire ${input.purpose === 'register' ? 'verification' : input.purpose === 'reset' ? 'reset' : 'login'} code`;
 
     // 1) SMTP (preferred when configured — real mail server credentials).
     if (process.env.SMTP_HOST && process.env.SMTP_USER) {
@@ -125,7 +125,7 @@ export class EmailService {
       `Valid for ${input.expiresInSeconds} seconds (${minutes} minute${minutes === 1 ? '' : 's'}).`,
       '',
       'If you did not request this code you can safely ignore this email.',
-      '— TOTALCARE',
+      '— NeedSpire',
     ].join('\n');
   }
 
@@ -141,7 +141,7 @@ export class EmailService {
       .split('')
       .map(
         (d) =>
-          `<td style="padding:0 6px;"><div style="width:52px;height:64px;line-height:64px;background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:12px;text-align:center;font:700 28px/64px 'Segoe UI',Arial,sans-serif;color:${BRAND};">${d}</div></td>`,
+          `<td style="padding:0 6px;"><div style="width:52px;height:64px;line-height:64px;background:#fdf2f4;border:1.5px solid #f2d5d9;border-radius:12px;text-align:center;font:700 28px/64px 'Segoe UI',Arial,sans-serif;color:${BRAND};">${d}</div></td>`,
       )
       .join('');
 
@@ -153,8 +153,8 @@ export class EmailService {
     <tr><td align="center">
       <table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e9e9ef;">
         <tr><td style="background:${BRAND};padding:24px 28px;">
-          <div style="font:800 22px/1.2 'Segoe UI',Arial,sans-serif;color:#ffffff;letter-spacing:0.5px;">TOTALCARE</div>
-          <div style="font:500 13px/1.4 'Segoe UI',Arial,sans-serif;color:#e9d5ff;margin-top:4px;">Every need. One place.</div>
+          <div style="font:800 22px/1.2 'Segoe UI',Arial,sans-serif;color:#ffffff;letter-spacing:0.5px;">NeedSpire</div>
+          <div style="font:500 13px/1.4 'Segoe UI',Arial,sans-serif;color:#f2d5d9;margin-top:4px;">Every need. One place.</div>
         </td></tr>
         <tr><td style="padding:32px 28px 8px;">
           <div style="font:700 20px/1.35 'Segoe UI',Arial,sans-serif;color:#111827;">${head.title}</div>
@@ -179,7 +179,7 @@ export class EmailService {
         </td></tr>
       </table>
       <div style="font:400 11px/1.6 'Segoe UI',Arial,sans-serif;color:#9ca3af;padding:16px 8px 0;text-align:center;">
-        © ${new Date().getFullYear()} TOTALCARE · Universal service &amp; space ecosystem
+        © ${new Date().getFullYear()} NeedSpire · Every need. One place.
       </div>
     </td></tr>
   </table>

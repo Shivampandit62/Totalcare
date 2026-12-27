@@ -1,80 +1,50 @@
-import Link from 'next/link';
 import { Reveal } from '@/components/Reveal';
-import { SectionHeading } from '@/components/SectionHeading';
 
 const steps = [
   {
-    n: '1',
-    title: 'Choose Your Service',
-    body: 'Browse categories or search for exactly what you need — with clear, upfront pricing on every listing.',
-    image: '/images/home-keys.jpg',
-    alt: 'House keys ready for a newly serviced home',
+    number: '1',
+    title: 'Pick a service',
+    body: 'Browse active categories and choose the exact service you need with transparent starting prices.',
   },
   {
-    n: '2',
-    title: 'Book Your Preferred Time',
-    body: 'Pick a date and time slot that works for you, add your address and confirm securely in seconds.',
-    image: '/images/booking-pay.jpg',
-    alt: 'A customer confirming a booking and paying online',
+    number: '2',
+    title: 'Compare nearby pros',
+    body: 'See verified professionals within your area, complete with distance, ratings and real feedback.',
   },
   {
-    n: '3',
-    title: 'Relax While We Handle It',
-    body: 'Track your booking, chat with support and pay on completion — we take care of the rest.',
-    image: '/images/hero-technician.jpg',
-    alt: 'A Totalcare professional completing a service at a customer home',
+    number: '3',
+    title: 'Book your slot',
+    body: 'Select your preferred date, time and address — your order goes straight to the pro you chose.',
+  },
+  {
+    number: '4',
+    title: 'Get it done right',
+    body: 'Your verified expert arrives on time, finishes the job cleanly, and you can rate the experience.',
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-24 bg-cloud py-14">
+    <section className="w-full bg-brand py-16 text-white sm:py-20">
       <div className="page-container">
         <Reveal>
-          <SectionHeading
-            align="center"
-            eyebrow="How Totalcare works"
-            title="Three simple steps"
-            description="From choosing a service to sitting back — the whole journey takes minutes, not hours."
-          />
+          <h2 className="text-3xl font-extrabold uppercase tracking-wider text-white sm:text-4xl">
+            How it works
+          </h2>
         </Reveal>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {steps.map((s, i) => (
-            <Reveal key={s.n} delay={i * 90}>
-              <article className="h-full overflow-hidden rounded-2xl border border-line bg-surface card-hover">
-                <div className="relative aspect-[16/10] overflow-hidden bg-mist">
-                  <img
-                    src={s.image}
-                    alt={s.alt}
-                    className="h-full w-full object-cover"
-                    width={800}
-                    height={500}
-                    loading="lazy"
-                  />
-                  <span className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-extrabold text-white shadow-raised">
-                    {s.n}
-                  </span>
-                </div>
-                <div className="p-5">
-                  <h3 className="text-lg font-extrabold text-ink">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
-                </div>
-              </article>
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+          {steps.map((step, i) => (
+            <Reveal key={step.number} delay={i * 70}>
+              <div className="border-t-2 border-white/85 pt-5">
+                <p className="text-5xl font-extrabold leading-none tracking-tight text-white sm:text-6xl">
+                  {step.number}
+                </p>
+                <h3 className="mt-5 text-lg font-extrabold text-white">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/80">{step.body}</p>
+              </div>
             </Reveal>
           ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link
-            href="/services"
-            className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-extrabold text-white shadow-card transition hover:bg-brand-dark"
-          >
-            Book your first service
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-4 w-4" aria-hidden>
-              <path d="M4 10h11M10.5 5.5L15 10l-4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
         </div>
       </div>
     </section>

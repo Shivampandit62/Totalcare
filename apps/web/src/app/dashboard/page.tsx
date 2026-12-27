@@ -8,8 +8,8 @@ import { apiGet, apiPatch, apiPost } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { formatDateTime, initials, money } from '@/lib/format';
 
-type Tab = 'bookings' | 'orders' | 'tickets' | 'notifications';
-const TAB_KEYS: Tab[] = ['bookings', 'orders', 'tickets', 'notifications'];
+type View = 'overview' | 'bookings' | 'orders' | 'tickets' | 'notifications';
+const VIEW_KEYS: View[] = ['overview', 'bookings', 'orders', 'tickets', 'notifications'];
 
 type Booking = {
   id: string;
@@ -17,10 +17,11 @@ type Booking = {
   slotStart: string;
   slotEnd: string;
   address: string;
+  notes?: string | null;
   quotedTotal: string | number;
-  currency?: string;
   quantity?: number;
   service?: { id: string; title: string; slug: string } | null;
+  providerProfile?: { id: string; displayName: string; city?: string | null } | null;
   payment?: { id: string; status: string; amount: string | number } | null;
 };
 
@@ -29,7 +30,6 @@ type Order = {
   number: string;
   status: string;
   totalAmount: string | number;
-  currency?: string;
   invoice?: { number: string; status: string } | null;
 };
 
@@ -52,23 +52,45 @@ type Notification = {
 
 const STATUS_STYLE: Record<string, string> = {
   PENDING: 'border-warning/25 bg-warning/10 text-warning',
-  REQUESTED: 'border-warning/25 bg-warning/10 text-warning',
   PLACED: 'border-warning/25 bg-warning/10 text-warning',
   OPEN: 'border-warning/25 bg-warning/10 text-warning',
-  SENT: 'border-warning/25 bg-warning/10 text-warning',
   CONFIRMED: 'border-brand-line bg-brand-soft text-brand',
   IN_PROGRESS: 'border-brand-line bg-brand-soft text-brand',
-  ACCEPTED: 'border-brand-line bg-brand-soft text-brand',
-  IN_REVIEW: 'border-brand-line bg-brand-soft text-brand',
   COMPLETED: 'border-success/25 bg-success/10 text-success',
   RESOLVED: 'border-success/25 bg-success/10 text-success',
   CLOSED: 'border-success/25 bg-success/10 text-success',
   PAID: 'border-success/25 bg-success/10 text-success',
   CAPTURED: 'border-success/25 bg-success/10 text-success',
   CANCELLED: 'border-danger/25 bg-danger/10 text-danger',
-  REJECTED: 'border-danger/25 bg-danger/10 text-danger',
   REFUNDED: 'border-danger/25 bg-danger/10 text-danger',
-  FAILED: 'border-danger/25 bg-danger/10 text-danger',
+};
+
+const HEADERS: Record<View, { eyebrow: string; title: string; subtitle: string }> = {
+  overview: {
+    eyebrow: 'Customer Workspace',
+    title: 'My Dashboard',
+    subtitle: 'Track your bookings, assigned professionals, orders, tickets, and alerts in one place.',
+  },
+  bookings: {
+    eyebrow: 'Appointments',
+    title: 'My Bookings',
+    subtitle: 'See upcoming visits, assigned professionals, slot times, and booking status.',
+  },
+  orders: {
+    eyebrow: 'Purchases',
+    title: 'Orders & Invoices',
+    subtitle: 'Review your order history and invoice status.',
+  },
+  tickets: {
+    eyebrow: 'Help Center',
+    title: 'Support Tickets',
+    subtitle: 'Track open complaints and support requests with our team.',
+  },
+  notifications: {
+    eyebrow: 'Updates',
+    title: 'Alerts & Notifications',
+    subtitle: 'Real-time booking confirmations and service updates.',
+  },
 };
 
 function StatusPill({ status }: { status: string }) {
@@ -84,69 +106,17 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
-function ListSkeleton({ rows = 4 }: { rows?: number }) {
-  return (
-    <div className="mt-6 space-y-3" aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="rounded-2xl border border-line bg-surface p-5">
-          <div className="skeleton h-4 w-1/3 rounded" />
-          <div className="skeleton mt-3 h-3 w-1/2 rounded" />
-          <div className="skeleton mt-2 h-3 w-2/5 rounded" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div className="mt-6 rounded-2xl border border-danger/25 bg-danger/5 p-6 text-center">
-      <p className="text-sm font-extrabold text-danger">Could not load your data</p>
-      <p className="mx-auto mt-1 max-w-md text-sm text-muted">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-4 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-bold text-ink transition hover:border-brand hover:text-brand"
-      >
-        Try again
-      </button>
-    </div>
-  );
-}
-
-function EmptyState({
-  title,
-  body,
-  href,
-  cta,
-}: {
-  title: string;
-  body: string;
-  href: string;
-  cta: string;
-}) {
-  return (
-    <div className="mt-6 rounded-2xl border border-dashed border-line bg-mist px-6 py-14 text-center">
-      <p className="text-base font-extrabold text-ink">{title}</p>
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{body}</p>
-      <Link
-        href={href}
-        className="mt-5 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
-      >
-        {cta}
-      </Link>
-    </div>
-  );
-}
-
 function PageSkeleton() {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-12">
-      <div className="skeleton h-4 w-28 rounded" />
+    <main className="w-full flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="skeleton h-4 w-36 rounded" />
       <div className="skeleton mt-3 h-8 w-56 rounded" />
-      <div className="skeleton mt-6 h-32 w-full rounded-2xl" />
-      <div className="skeleton mt-6 h-11 w-full rounded-xl" />
-      <ListSkeleton />
+      <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="skeleton h-28 rounded-2xl" />
+        ))}
+      </div>
+      <div className="skeleton mt-6 h-64 w-full rounded-2xl" />
     </main>
   );
 }
@@ -164,19 +134,21 @@ function DashboardView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawTab = searchParams.get('tab');
+  const view: View = VIEW_KEYS.includes(rawTab as View) ? (rawTab as View) : 'overview';
 
-  const tab: Tab = TAB_KEYS.includes(rawTab as Tab) ? (rawTab as Tab) : 'bookings';
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [unread, setUnread] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
-  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (rawTab === 'profile') router.replace('/profile');
+  }, [rawTab, router]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -186,48 +158,31 @@ function DashboardView() {
         apiGet<{ items: Booking[] }>('/bookings?limit=50', true),
         apiGet<{ items: Order[] }>('/orders?limit=50', true),
         apiGet<{ items: Ticket[] }>('/tickets?limit=50', true),
-        apiGet<{ items: Notification[]; unread: number }>('/notifications?limit=50', true),
+        apiGet<{ items: Notification[] }>('/notifications', true),
       ]);
       setBookings(b.items || []);
       setOrders(o.items || []);
       setTickets(t.items || []);
       setNotifications(n.items || []);
-      setUnread(n.unread || 0);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load');
+      setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!ready || !user) return;
-    void load();
+    if (ready && user) void load();
+    else if (ready && !user) setLoading(false);
   }, [ready, user, load]);
 
-  useEffect(() => {
-    if (rawTab === 'profile') router.replace('/profile');
-  }, [rawTab, router]);
-
-  function selectTab(key: Tab) {
-    router.replace(`/dashboard?tab=${key}`, { scroll: false });
-  }
-
-  async function markAllRead() {
-    try {
-      await apiPost('/notifications/read-all', {});
-      setNotifications((prev) =>
-        prev.map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })),
-      );
-      setUnread(0);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to mark as read');
-    }
+  function goView(next: View) {
+    router.replace(next === 'overview' ? '/dashboard' : `/dashboard?tab=${next}`, { scroll: false });
   }
 
   async function confirmCancel() {
     if (!cancelTarget) return;
-    setCancelBusy(true);
+    setCancelling(true);
     setCancelError(null);
     try {
       await apiPatch(`/bookings/${cancelTarget.id}/status`, { status: 'CANCELLED' }, true);
@@ -236,8 +191,18 @@ function DashboardView() {
     } catch (err) {
       setCancelError(err instanceof Error ? err.message : 'Failed to cancel booking');
     } finally {
-      setCancelBusy(false);
+      setCancelling(false);
     }
+  }
+
+  async function markAllRead() {
+    await apiPost('/notifications/read-all', {}, true);
+    await load();
+  }
+
+  async function markRead(id: string) {
+    await apiPatch(`/notifications/${id}/read`, {}, true);
+    await load();
   }
 
   if (!ready) return <PageSkeleton />;
@@ -245,20 +210,11 @@ function DashboardView() {
   if (!user) {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-lg font-extrabold text-brand">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-7 w-7" aria-hidden>
-            <path d="M16 19v-1.5A3.5 3.5 0 0012.5 14h-5A3.5 3.5 0 004 17.5V19" strokeLinecap="round" />
-            <circle cx="10" cy="8" r="3.2" />
-            <path d="M18 8.5h4M20 6.5v4" strokeLinecap="round" />
-          </svg>
-        </span>
-        <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          Sign in required
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted">
-          Log in to view your bookings, orders, tickets and notifications.
+        <h1 className="text-2xl font-extrabold text-ink">Sign in required</h1>
+        <p className="mt-2 text-sm text-muted">
+          Log in to track your bookings, orders, tickets, and notifications.
         </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex gap-3">
           <Link
             href="/login?next=/dashboard"
             className="rounded-full bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark"
@@ -276,211 +232,368 @@ function DashboardView() {
     );
   }
 
-  if (rawTab === 'profile') return <PageSkeleton />;
+  const canCancel = (s: string) => s === 'PENDING' || s === 'CONFIRMED' || s === 'IN_PROGRESS';
+  const activeBookings = bookings.filter((b) => canCancel(b.status));
+  const completedBookings = bookings.filter((b) => b.status === 'COMPLETED');
+  const totalSpent = [...activeBookings, ...completedBookings].reduce(
+    (s, b) => s + (Number(b.quotedTotal) || 0),
+    0,
+  );
+  const unread = notifications.filter((n) => !n.readAt).length;
+  const openTickets = tickets.filter((t) => t.status !== 'RESOLVED' && t.status !== 'CLOSED');
+  const head = HEADERS[view];
 
-  const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: 'bookings', label: 'Bookings', count: bookings.length },
-    { key: 'orders', label: 'Orders', count: orders.length },
-    { key: 'tickets', label: 'Tickets', count: tickets.length },
-    { key: 'notifications', label: 'Notifications', count: unread },
-  ];
-
-  const canCancel = (status: string) =>
-    status === 'PENDING' || status === 'CONFIRMED' || status === 'IN_PROGRESS';
+  function renderBookingCard(b: Booking) {
+    return (
+      <article
+        key={b.id}
+        className="rounded-2xl border border-line bg-surface p-5 shadow-card transition hover:border-brand/40"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              {b.service?.slug ? (
+                <Link
+                  href={`/services/${b.service.slug}`}
+                  className="text-base font-extrabold text-ink transition hover:text-brand"
+                >
+                  {b.service.title}
+                </Link>
+              ) : (
+                <p className="text-base font-extrabold text-ink">
+                  {b.service?.title || 'Service booking'}
+                </p>
+              )}
+              <StatusPill status={b.status} />
+            </div>
+            {b.providerProfile?.displayName ? (
+              <p className="mt-1 text-xs font-bold text-brand">
+                Assigned Professional: {b.providerProfile.displayName}
+                {b.providerProfile.city ? ` · ${b.providerProfile.city}` : ''}
+              </p>
+            ) : null}
+            <p className="mt-1.5 text-xs text-muted">
+              {formatDateTime(b.slotStart)}
+              {b.slotEnd ? ` – ${formatDateTime(b.slotEnd)}` : ''}
+            </p>
+            <p className="mt-1 text-xs text-muted">{b.address}</p>
+            {b.notes ? (
+              <p className="mt-2 rounded-xl border border-line-soft bg-mist px-3 py-1.5 text-xs text-ink-soft">
+                <span className="font-bold text-ink">Your note:</span> {b.notes}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
+            <p className="text-lg font-extrabold text-ink">{money(Number(b.quotedTotal) || 0)}</p>
+            <span className="text-[11px] font-semibold text-muted">
+              {b.payment ? `Payment: ${b.payment.status.replace(/_/g, ' ')}` : 'Pay on service'}
+            </span>
+          </div>
+        </div>
+        {canCancel(b.status) ? (
+          <div className="mt-4 flex justify-end border-t border-line-soft pt-3">
+            <button
+              type="button"
+              onClick={() => {
+                setCancelError(null);
+                setCancelTarget(b);
+              }}
+              className="rounded-full border border-danger/35 px-4 py-1.5 text-xs font-bold text-danger transition hover:bg-danger/10"
+            >
+              Cancel booking
+            </button>
+          </div>
+        ) : null}
+      </article>
+    );
+  }
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {/* Compact Header — ZERO duplicate tab bar (navigation lives strictly in bottom dock!) */}
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-brand">Your account</p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Dashboard
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-brand">{head.eyebrow}</p>
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            {head.title}
           </h1>
+          <p className="mt-1 text-sm text-muted">{head.subtitle}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/services"
-            className="rounded-full border border-line px-4 py-2 text-sm font-bold text-ink transition hover:border-brand hover:text-brand"
+            className="rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark"
           >
-            Book a service
+            + Book a service
           </Link>
-          <Link
-            href="/support"
-            className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark"
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink transition hover:border-brand hover:text-brand"
           >
-            Get help
-          </Link>
+            Refresh
+          </button>
         </div>
       </div>
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-extrabold text-brand">
-            {initials(user.name)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-extrabold text-ink sm:text-lg">{user.name}</p>
-            <p className="truncate text-sm text-muted">{user.email}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {(user.roles.length ? user.roles : ['CUSTOMER']).map((role) => (
-                <span
-                  key={role}
-                  className="rounded-full border border-line bg-cloud px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-soft"
-                >
-                  {role.replace(/_/g, ' ')}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="flex w-full gap-2 sm:w-auto">
-            <Link
-              href="/profile"
-              className="flex-1 rounded-full border border-line px-4 py-2.5 text-center text-sm font-bold text-ink transition hover:border-brand hover:text-brand sm:flex-none"
-            >
-              Edit profile
-            </Link>
-            <button
-              type="button"
-              onClick={logout}
-              className="flex-1 rounded-full border border-line px-4 py-2.5 text-sm font-bold text-danger transition hover:border-danger hover:bg-danger/5 sm:flex-none"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <div className="mt-6 border-b border-line">
-        <div className="no-scrollbar -mb-px flex gap-1 overflow-x-auto">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => selectTab(t.key)}
-              aria-current={tab === t.key ? 'page' : undefined}
-              className={cn(
-                'relative whitespace-nowrap px-4 py-3 text-sm font-bold transition',
-                tab === t.key ? 'text-brand' : 'text-muted hover:text-ink',
-              )}
-            >
-              {t.label}
-              {t.count > 0 ? (
-                <span
-                  className={cn(
-                    'ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold',
-                    tab === t.key ? 'bg-brand text-white' : 'bg-cloud text-muted',
-                  )}
-                >
-                  {t.count}
-                </span>
-              ) : null}
-              {tab === t.key ? (
-                <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand" />
-              ) : null}
-            </button>
+      {loading ? (
+        <div className="grid gap-4 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton h-28 rounded-2xl" />
           ))}
         </div>
-      </div>
+      ) : null}
 
-      {loading ? <ListSkeleton /> : null}
+      {!loading && error ? (
+        <div className="rounded-2xl border border-danger/25 bg-danger/5 p-6 text-center">
+          <p className="text-sm font-bold text-danger">{error}</p>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="mt-3 rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink"
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
 
-      {!loading && error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
-
-      {!loading && !error && tab === 'bookings' ? (
-        bookings.length === 0 ? (
-          <EmptyState
-            title="No bookings yet"
-            body="When you book a service, it will show up here with its status and time slot."
-            href="/services"
-            cta="Browse services"
-          />
-        ) : (
-          <div className="mt-6 space-y-3">
-            {bookings.map((b) => (
-              <article
-                key={b.id}
-                className="rounded-2xl border border-line bg-surface p-5 shadow-card"
+      {/* ===================== FULL CUSTOMER OVERVIEW ===================== */}
+      {!loading && !error && view === 'overview' ? (
+        <div className="space-y-6">
+          {/* Customer Identity Strip */}
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6">
+            <div className="flex min-w-0 items-center gap-4">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand text-xl font-extrabold text-white">
+                {initials(user.name)}
+              </span>
+              <div className="min-w-0">
+                <h2 className="truncate text-xl font-extrabold text-ink">{user.name}</h2>
+                <p className="truncate text-sm text-muted">{user.email}</p>
+                <span className="mt-1.5 inline-flex rounded-full bg-brand-soft px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-brand">
+                  Verified Customer
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/offers"
+                className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ink transition hover:border-brand hover:text-brand"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    {b.service?.slug ? (
-                      <Link
-                        href={`/services/${b.service.slug}`}
-                        className="text-base font-extrabold text-ink transition hover:text-brand"
-                      >
-                        {b.service.title}
-                      </Link>
-                    ) : (
-                      <p className="text-base font-extrabold text-ink">
-                        {b.service?.title || 'Service booking'}
-                      </p>
-                    )}
-                    <p className="mt-1.5 text-sm text-muted">
-                      {formatDateTime(b.slotStart)}
-                      {b.slotEnd ? ` – ${formatDateTime(b.slotEnd)}` : ''}
-                    </p>
-                    <p className="mt-1 text-sm text-muted">{b.address}</p>
-                    {b.quantity && b.quantity > 1 ? (
-                      <p className="mt-1 text-xs font-bold text-ink-soft">Qty × {b.quantity}</p>
-                    ) : null}
-                  </div>
-                  <div className="flex flex-col items-start gap-2 sm:items-end">
-                    <StatusPill status={b.status} />
-                    <p className="text-base font-extrabold text-ink">
-                      {money(Number(b.quotedTotal))}
-                    </p>
-                    {b.payment ? (
-                      <span className="text-xs font-semibold text-muted">
-                        Payment · {b.payment.status.replace(/_/g, ' ')}
-                      </span>
-                    ) : null}
-                  </div>
+                View Offers
+              </Link>
+              <Link
+                href="/profile"
+                className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ink transition hover:border-brand hover:text-brand"
+              >
+                Edit Profile
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-full border border-danger/35 px-4 py-2 text-xs font-bold text-danger transition hover:bg-danger/10"
+              >
+                Log out
+              </button>
+            </div>
+          </section>
+
+          {/* 4 KPI Cards */}
+          <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => goView('bookings')}
+              className="rounded-2xl border border-line bg-surface p-5 text-left shadow-card transition hover:border-brand"
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Active Bookings</p>
+              <p className="mt-2 text-3xl font-extrabold text-ink">{activeBookings.length}</p>
+              <p className="mt-1 text-xs text-muted">{bookings.length} total bookings</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => goView('bookings')}
+              className="rounded-2xl border border-line bg-surface p-5 text-left shadow-card transition hover:border-brand"
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Total Spend</p>
+              <p className="mt-2 text-3xl font-extrabold text-ink">{money(totalSpent)}</p>
+              <p className="mt-1 text-xs text-muted">{completedBookings.length} completed</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => goView('tickets')}
+              className="rounded-2xl border border-line bg-surface p-5 text-left shadow-card transition hover:border-brand"
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Support Tickets</p>
+              <p className="mt-2 text-3xl font-extrabold text-ink">{openTickets.length}</p>
+              <p className="mt-1 text-xs text-muted">{orders.length} orders</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => goView('notifications')}
+              className="rounded-2xl border border-line bg-surface p-5 text-left shadow-card transition hover:border-brand"
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Unread Alerts</p>
+              <p className="mt-2 text-3xl font-extrabold text-ink">{unread}</p>
+              <p className="mt-1 text-xs text-muted">Updates &amp; status</p>
+            </button>
+          </section>
+
+          {/* 2-Column Full-Width Workspace */}
+          <div className="grid gap-6 xl:grid-cols-[1.45fr_0.85fr]">
+            {/* Left: Active & Recent Bookings */}
+            <section className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-extrabold text-ink">
+                    Your Bookings ({bookings.length})
+                  </h3>
+                  <p className="text-xs text-muted">
+                    Upcoming visits and recent appointments with assigned professionals.
+                  </p>
                 </div>
-                {canCancel(b.status) ? (
-                  <div className="mt-4 flex justify-end border-t border-line-soft pt-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCancelError(null);
-                        setCancelTarget(b);
-                      }}
-                      className="rounded-full border border-line px-4 py-2 text-sm font-bold text-danger transition hover:border-danger hover:bg-danger/5"
-                    >
-                      Cancel booking
-                    </button>
+                <button
+                  type="button"
+                  onClick={() => goView('bookings')}
+                  className="text-xs font-bold text-brand hover:underline"
+                >
+                  View all →
+                </button>
+              </div>
+              {bookings.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-line bg-mist px-6 py-12 text-center">
+                  <p className="text-sm font-extrabold text-ink">No bookings yet</p>
+                  <p className="mt-1 text-xs text-muted">
+                    Browse services to compare nearby verified professionals and book instantly.
+                  </p>
+                  <Link
+                    href="/services"
+                    className="mt-4 inline-block rounded-full bg-brand px-5 py-2 text-xs font-bold text-white"
+                  >
+                    Browse services
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">{bookings.slice(0, 4).map(renderBookingCard)}</div>
+              )}
+            </section>
+
+            {/* Right: Alerts + Orders + Tickets + Promo */}
+            <div className="space-y-6">
+              <section className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-extrabold text-ink">Recent Alerts ({unread})</h3>
+                  <button
+                    type="button"
+                    onClick={() => goView('notifications')}
+                    className="text-xs font-bold text-brand hover:underline"
+                  >
+                    See all →
+                  </button>
+                </div>
+                {notifications.length === 0 ? (
+                  <p className="mt-3 text-xs text-muted">No updates yet.</p>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {notifications.slice(0, 3).map((n) => (
+                      <div
+                        key={n.id}
+                        className={cn(
+                          'rounded-xl border p-3',
+                          n.readAt ? 'border-line-soft bg-mist' : 'border-brand-line bg-brand-soft/60',
+                        )}
+                      >
+                        <p className="text-xs font-extrabold text-ink">{n.title}</p>
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-muted">{n.body}</p>
+                      </div>
+                    ))}
                   </div>
-                ) : null}
-              </article>
-            ))}
+                )}
+              </section>
+
+              <section className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-extrabold text-ink">Support Tickets</h3>
+                  <Link href="/support" className="text-xs font-bold text-brand hover:underline">
+                    + New ticket
+                  </Link>
+                </div>
+                {tickets.length === 0 ? (
+                  <p className="mt-3 text-xs text-muted">No support tickets open.</p>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {tickets.slice(0, 3).map((t) => (
+                      <div
+                        key={t.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-line-soft bg-mist px-3 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-ink">{t.subject}</p>
+                          <p className="text-[10px] text-muted">{t.ticketNumber}</p>
+                        </div>
+                        <StatusPill status={t.status} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section className="rounded-3xl border border-brand-line bg-brand-soft p-5">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-brand">Save More</p>
+                <p className="mt-1 text-sm font-extrabold text-ink">Flat 20% off with WELCOME20</p>
+                <p className="mt-1 text-xs text-ink-soft">
+                  Apply coupons on eligible bookings — see all active deals on Offers.
+                </p>
+                <Link
+                  href="/offers"
+                  className="mt-3 inline-block rounded-full bg-brand px-4 py-2 text-xs font-bold text-white"
+                >
+                  Explore Offers
+                </Link>
+              </section>
+            </div>
           </div>
+        </div>
+      ) : null}
+
+      {/* ===================== DEDICATED VIEWS ===================== */}
+      {!loading && !error && view === 'bookings' ? (
+        bookings.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-line bg-mist px-6 py-16 text-center">
+            <p className="text-base font-extrabold text-ink">No bookings yet</p>
+            <Link
+              href="/services"
+              className="mt-4 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
+            >
+              Browse services
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-4 xl:grid-cols-2">{bookings.map(renderBookingCard)}</div>
         )
       ) : null}
 
-      {!loading && !error && tab === 'orders' ? (
+      {!loading && !error && view === 'orders' ? (
         orders.length === 0 ? (
-          <EmptyState
-            title="No orders yet"
-            body="Orders created from your bookings and add-ons will appear here."
-            href="/services"
-            cta="Browse services"
-          />
+          <div className="rounded-2xl border border-dashed border-line bg-mist px-6 py-16 text-center">
+            <p className="text-base font-extrabold text-ink">No orders yet</p>
+            <p className="mt-1 text-sm text-muted">Orders &amp; invoices will appear here.</p>
+          </div>
         ) : (
-          <div className="mt-6 space-y-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {orders.map((o) => (
               <article
                 key={o.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card"
               >
-                <div className="min-w-0">
+                <div>
                   <p className="text-base font-extrabold text-ink">Order {o.number}</p>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1 text-xs text-muted">
                     {o.invoice ? `Invoice ${o.invoice.number}` : 'No invoice yet'}
                   </p>
                 </div>
-                <div className="flex flex-col items-start gap-2 sm:items-end">
+                <div className="text-right">
                   <StatusPill status={o.status} />
-                  <p className="text-base font-extrabold text-ink">
-                    {money(Number(o.totalAmount))}
+                  <p className="mt-1.5 text-base font-extrabold text-ink">
+                    {money(Number(o.totalAmount) || 0)}
                   </p>
                 </div>
               </article>
@@ -489,26 +602,29 @@ function DashboardView() {
         )
       ) : null}
 
-      {!loading && !error && tab === 'tickets' ? (
+      {!loading && !error && view === 'tickets' ? (
         tickets.length === 0 ? (
-          <EmptyState
-            title="No tickets yet"
-            body="Facing an issue with a booking or payment? Open a ticket and our team will reply here."
-            href="/support"
-            cta="Open a ticket"
-          />
+          <div className="rounded-2xl border border-dashed border-line bg-mist px-6 py-16 text-center">
+            <p className="text-base font-extrabold text-ink">No support tickets yet</p>
+            <Link
+              href="/support"
+              className="mt-4 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
+            >
+              Raise a ticket
+            </Link>
+          </div>
         ) : (
-          <div className="mt-6 space-y-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {tickets.map((t) => (
               <article
                 key={t.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card"
+                className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card"
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-extrabold text-brand">{t.ticketNumber}</p>
-                  <p className="mt-0.5 break-words text-base font-bold text-ink">{t.subject}</p>
-                  <p className="mt-1 text-xs uppercase tracking-wide text-muted">
-                    {t.priority} priority · {formatDateTime(t.createdAt)}
+                <div>
+                  <p className="text-xs font-extrabold text-brand">{t.ticketNumber}</p>
+                  <p className="mt-1 text-sm font-bold text-ink">{t.subject}</p>
+                  <p className="mt-1 text-[11px] uppercase text-muted">
+                    {t.priority} · {formatDateTime(t.createdAt)}
                   </p>
                 </div>
                 <StatusPill status={t.status} />
@@ -518,55 +634,49 @@ function DashboardView() {
         )
       ) : null}
 
-      {!loading && !error && tab === 'notifications' ? (
-        <div className="mt-6">
-          <div className="mb-3 flex items-center justify-between gap-3">
+      {!loading && !error && view === 'notifications' ? (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted">
               {unread > 0 ? `${unread} unread` : 'You are all caught up'}
             </p>
             <button
               type="button"
-              onClick={() => void markAllRead()}
               disabled={unread === 0}
-              className="rounded-full border border-line px-4 py-2 text-xs font-bold text-brand transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
+              onClick={() => void markAllRead()}
+              className="rounded-full border border-line px-4 py-1.5 text-xs font-bold text-brand disabled:opacity-40"
             >
               Mark all read
             </button>
           </div>
           {notifications.length === 0 ? (
-            <EmptyState
-              title="No notifications"
-              body="Booking updates, confirmations and offers will land here."
-              href="/services"
-              cta="Browse services"
-            />
+            <p className="rounded-2xl border border-dashed border-line bg-mist px-6 py-16 text-center text-sm text-muted">
+              No notifications yet.
+            </p>
           ) : (
-            <div className="space-y-2">
+            <div className="grid gap-3 lg:grid-cols-2">
               {notifications.map((n) => (
                 <article
                   key={n.id}
                   className={cn(
-                    'rounded-2xl border p-4 sm:p-5',
-                    n.readAt
-                      ? 'border-line bg-mist'
-                      : 'border-brand-line bg-brand-soft/60 shadow-card',
+                    'flex items-start justify-between gap-3 rounded-2xl border p-4 shadow-card',
+                    n.readAt ? 'border-line bg-surface' : 'border-brand-line bg-brand-soft/60',
                   )}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-2">
-                      {!n.readAt ? (
-                        <span
-                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand"
-                          aria-label="Unread"
-                        />
-                      ) : null}
-                      <p className="text-sm font-extrabold text-ink">{n.title}</p>
-                    </div>
-                    <span className="shrink-0 text-xs text-muted">
-                      {formatDateTime(n.createdAt)}
-                    </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-extrabold text-ink">{n.title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-soft">{n.body}</p>
+                    <p className="mt-1 text-[11px] text-muted">{formatDateTime(n.createdAt)}</p>
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{n.body}</p>
+                  {!n.readAt ? (
+                    <button
+                      type="button"
+                      onClick={() => void markRead(n.id)}
+                      className="shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold text-ink hover:border-brand hover:text-brand"
+                    >
+                      Mark read
+                    </button>
+                  ) : null}
                 </article>
               ))}
             </div>
@@ -574,49 +684,43 @@ function DashboardView() {
         </div>
       ) : null}
 
+      {/* Cancel Modal */}
       {cancelTarget ? (
         <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 p-4 sm:items-center"
-          role="presentation"
-          onClick={() => {
-            if (!cancelBusy) setCancelTarget(null);
-          }}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4"
+          onClick={() => !cancelling && setCancelTarget(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            aria-labelledby="cancel-dialog-title"
+            className="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-float"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-float animate-pop-in"
           >
-            <h2 id="cancel-dialog-title" className="text-lg font-extrabold text-ink">
-              Cancel this booking?
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              {cancelTarget.service?.title || 'This booking'} on{' '}
-              {formatDateTime(cancelTarget.slotStart)} will be cancelled. This cannot be undone.
+            <h3 className="text-lg font-extrabold text-ink">Cancel this booking?</h3>
+            <p className="mt-2 text-sm text-muted">
+              {cancelTarget.service?.title} on {formatDateTime(cancelTarget.slotStart)}.
             </p>
             {cancelError ? (
-              <p className="mt-3 rounded-xl border border-danger/25 bg-danger/5 px-3 py-2 text-sm font-semibold text-danger">
+              <p className="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
                 {cancelError}
               </p>
             ) : null}
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
+                disabled={cancelling}
                 onClick={() => setCancelTarget(null)}
-                disabled={cancelBusy}
-                className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-ink transition hover:border-brand hover:text-brand disabled:opacity-50"
+                className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ink"
               >
                 Keep booking
               </button>
               <button
                 type="button"
+                disabled={cancelling}
                 onClick={() => void confirmCancel()}
-                disabled={cancelBusy}
-                className="rounded-full bg-danger px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-60"
+                className="rounded-full bg-danger px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
               >
-                {cancelBusy ? 'Cancelling…' : 'Yes, cancel booking'}
+                {cancelling ? 'Cancelling…' : 'Yes, cancel'}
               </button>
             </div>
           </div>

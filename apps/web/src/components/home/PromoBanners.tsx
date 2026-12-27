@@ -19,9 +19,9 @@ const TONES: Record<Offer['tone'], { badge: string; code: string; cta: string }>
     cta: 'bg-success text-white hover:opacity-90',
   },
   ink: {
-    badge: 'bg-ink text-white',
+    badge: 'bg-ink text-surface',
     code: 'border-ink bg-mist text-ink',
-    cta: 'bg-ink text-white hover:bg-ink-soft',
+    cta: 'bg-ink text-surface hover:bg-ink-soft',
   },
 };
 

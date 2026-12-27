@@ -18,7 +18,7 @@ export class HealthController {
     }
     return {
       status: database === 'up' ? 'ok' : 'degraded',
-      service: 'totalcare-api',
+      service: 'needspire-api',
       database,
       time: new Date().toISOString(),
     };

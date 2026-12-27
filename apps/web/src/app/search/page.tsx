@@ -4,8 +4,9 @@ import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ServiceCard } from '@/components/ServiceCard';
+import { SortMenu } from '@/components/SortMenu';
 import { apiGet } from '@/lib/api-client';
-import { POPULAR_SEARCHES, categoryImage, categoryName } from '@/lib/catalog';
+import { categoryImage, categoryName } from '@/lib/catalog';
 import { money } from '@/lib/format';
 import { getCategories, getServices, normalizeService } from '@/lib/queries';
 import type { Paginated, ServiceCategoryItem, ServiceItem } from '@/lib/types';
@@ -385,32 +386,15 @@ function SearchContent() {
           )}
         </div>
 
-        <label className="relative shrink-0">
-          <span className="sr-only">Sort results</span>
-          <select
-            value={sort}
-            onChange={(e) =>
-              goto({ q, category: categorySlug || null, sort: normalizeSort(e.target.value) })
-            }
-            className="h-10 w-full cursor-pointer appearance-none rounded-full border border-line bg-surface pl-4 pr-9 text-sm font-bold text-ink-soft transition hover:border-brand focus:border-brand focus:outline-none sm:w-auto"
-          >
-            {SORT_OPTIONS.map((o) => (
-              <option key={o.key} value={o.key}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <svg
-            aria-hidden
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
-          >
-            <path d="M5 7.5l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </label>
+        <SortMenu
+          value={sort}
+          options={SORT_OPTIONS.map((o) => ({ value: o.key, label: o.label }))}
+          onChange={(nextSort) =>
+            goto({ q, category: categorySlug || null, sort: nextSort })
+          }
+          ariaLabel="Sort results"
+          className="sm:w-48"
+        />
       </div>
 
       {q && matched.length > 0 ? (
@@ -494,11 +478,18 @@ function SearchContent() {
             Look for a service by name, or pick a popular search below to get going.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {POPULAR_SEARCHES.slice(0, 8).map((term) => (
-              <Link key={term} href={`/search?q=${encodeURIComponent(term)}`} className={idleChip}>
-                {term}
-              </Link>
-            ))}
+            {categories
+              .filter((c) => !c.parentId)
+              .slice(0, 8)
+              .map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/services?category=${encodeURIComponent(cat.slug)}`}
+                  className={idleChip}
+                >
+                  {cat.name}
+                </Link>
+              ))}
           </div>
           <Link
             href="/categories"
@@ -520,11 +511,18 @@ function SearchContent() {
             category.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {POPULAR_SEARCHES.slice(0, 6).map((term) => (
-              <Link key={term} href={`/search?q=${encodeURIComponent(term)}`} className={idleChip}>
-                {term}
-              </Link>
-            ))}
+            {categories
+              .filter((c) => !c.parentId)
+              .slice(0, 6)
+              .map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/services?category=${encodeURIComponent(cat.slug)}`}
+                  className={idleChip}
+                >
+                  {cat.name}
+                </Link>
+              ))}
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {hasFilters ? (

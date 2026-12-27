@@ -1,24 +1,20 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useAuth } from '@/lib/auth-context';
+import { apiGet } from '@/lib/api-client';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const columns = [
   {
-    title: 'About Totalcare',
+    title: 'About NeedSpire',
     items: [
       { href: '/about', label: 'Who we are' },
       { href: '/about#how-it-works', label: 'How it works' },
       { href: '/about#why-us', label: 'Why choose us' },
       { href: '/categories', label: 'All categories' },
-    ],
-  },
-  {
-    title: 'Our Services',
-    items: [
-      { href: '/services?category=home-cleaning', label: 'Home Cleaning' },
-      { href: '/services?category=ac-repair', label: 'AC Repair & Servicing' },
-      { href: '/services?category=electrician', label: 'Electrician' },
-      { href: '/services?category=plumbing', label: 'Plumbing' },
-      { href: '/services?category=beauty-salon', label: 'Beauty & Salon' },
-      { href: '/services', label: 'View all services' },
     ],
   },
   {
@@ -77,23 +73,64 @@ const socials = [
 ];
 
 export function Footer() {
+  const pathname = usePathname() || '/';
+  const { user } = useAuth();
+  const [activeCategories, setActiveCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const isAdmin =
+    !!user && (user.roles.includes('SUPER_ADMIN') || user.roles.includes('ORG_ADMIN'));
+  const isPro = !!user && (user.roles.includes('PROVIDER') || user.roles.includes('STAFF'));
+  const providerWorkspace = !isAdmin && (isPro || pathname.startsWith('/provider'));
+
+  useEffect(() => {
+    if (isAdmin || providerWorkspace || pathname.startsWith('/admin')) return;
+    let cancelled = false;
+    apiGet<{ items: { id: string; name: string; slug: string; parentId?: string | null }[] }>(
+      '/services/categories',
+    )
+      .then((res) => {
+        if (cancelled) return;
+        setActiveCategories((res.items || []).filter((c) => !c.parentId).slice(0, 5));
+      })
+      .catch(() => {
+        if (!cancelled) setActiveCategories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, providerWorkspace, pathname]);
+
+  if (pathname.startsWith('/login') || pathname.startsWith('/register')) {
+    return null;
+  }
+
+  if (isAdmin || pathname.startsWith('/admin')) {
+    return (
+      <footer className="mt-auto border-t border-line bg-mist">
+        <div className="page-container flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} NeedSpire Admin Console.</p>
+          <p>Restricted administrative workspace</p>
+        </div>
+      </footer>
+    );
+  }
+
+  if (providerWorkspace) {
+    return (
+      <footer className="mt-auto border-t border-line bg-mist">
+        <div className="page-container flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:pr-20">
+          <p>© {new Date().getFullYear()} NeedSpire Provider Studio.</p>
+          <p>Dedicated workspace for service professionals</p>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="mt-16 border-t border-line bg-mist">
       <div className="page-container py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
-            <Link href="/" className="flex items-center gap-2" aria-label="Totalcare home">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand">
-                <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-white" aria-hidden>
-                  <path d="M4 11.2L12 4l8 7.2" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M6.5 10.5V19a1 1 0 001 1h9a1 1 0 001-1v-8.5" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
-                  <path d="M9.75 14.5l1.6 1.6 3.2-3.4" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-              <span className="text-lg font-extrabold tracking-tight text-ink">
-                Total<span className="text-brand">care</span>
-              </span>
-            </Link>
+            <BrandLogo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
               Book trusted professionals for everything your home needs — cleaning, repairs,
               salon, cooking and events, with transparent pricing and one unified account.
@@ -114,6 +151,27 @@ export function Footer() {
                 </a>
               ))}
             </div>
+          </div>
+
+          <div key="our-services">
+            <p className="text-sm font-extrabold text-ink">Our Services</p>
+            <ul className="mt-4 space-y-2.5">
+              {activeCategories.map((c) => (
+                <li key={c.id}>
+                  <Link
+                    href={`/services?category=${encodeURIComponent(c.slug)}`}
+                    className="text-sm text-muted transition hover:text-brand"
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/services" className="text-sm text-muted transition hover:text-brand">
+                  View all services
+                </Link>
+              </li>
+            </ul>
           </div>
 
           {columns.map((col) => (
@@ -139,7 +197,7 @@ export function Footer() {
           <div>
             <p className="text-sm font-bold text-ink">Contact us</p>
             <p className="mt-1 text-sm text-muted">
-              support@totalcare.io · +91 98765 43210 · Mon–Sun, 8 am – 10 pm
+              support@needspire.io · +91 98765 43210 · Mon–Sun, 8 am – 10 pm
             </p>
           </div>
           <Link
@@ -152,8 +210,8 @@ export function Footer() {
       </div>
 
       <div className="border-t border-line">
-        <div className="page-container flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Totalcare. All rights reserved.</p>
+        <div className="page-container flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:pr-20">
+          <p>© {new Date().getFullYear()} NeedSpire. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {legal.map((l) => (
               <Link key={l.label} href={l.href} className="transition hover:text-brand">

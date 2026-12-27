@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CATALOG_CATEGORIES } from '@/lib/catalog';
+import { apiGet } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
+
+type LiveCategory = { id: string; name: string; slug: string; parentId?: string | null };
 
 type FormState = {
   name: string;
@@ -62,6 +64,21 @@ export function ApplyForm() {
   const [values, setValues] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [liveCategories, setLiveCategories] = useState<LiveCategory[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiGet<{ items: LiveCategory[] }>('/services/categories')
+      .then((res) => {
+        if (!cancelled) setLiveCategories((res.items || []).filter((c) => !c.parentId));
+      })
+      .catch(() => {
+        if (!cancelled) setLiveCategories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function set<K extends keyof FormState>(key: K, value: string) {
     setValues((prev) => {
@@ -120,16 +137,16 @@ export function ApplyForm() {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            href="/support"
+            href={`/register?as=provider${values.category ? `&category=${encodeURIComponent(values.category)}` : ''}`}
             className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
           >
-            Continue on Support
+            Create Provider Account
           </Link>
           <Link
-            href="/register"
+            href="/support"
             className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-ink transition hover:border-brand hover:text-brand"
           >
-            Create your account
+            Contact Support
           </Link>
           <button
             type="button"
@@ -210,8 +227,8 @@ export function ApplyForm() {
             className={cn(inputClass, errors.category && 'border-danger')}
           >
             <option value="">Select a category</option>
-            {CATALOG_CATEGORIES.map((c) => (
-              <option key={c.slug} value={c.slug}>
+            {liveCategories.map((c) => (
+              <option key={c.id} value={c.slug}>
                 {c.name}
               </option>
             ))}

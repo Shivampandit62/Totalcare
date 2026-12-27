@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiGet } from '@/lib/api-client';
-import { POPULAR_SEARCHES, categoryImage, categoryName } from '@/lib/catalog';
+import { categoryImage, categoryName } from '@/lib/catalog';
 import { money } from '@/lib/format';
 
 type Suggestion = {
@@ -38,6 +38,26 @@ export function SearchBar({
   const [results, setResults] = useState<Suggestion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
+  const [liveCategories, setLiveCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
+
+  useEffect(() => {
+    if (!open || liveCategories.length > 0) return;
+    let cancelled = false;
+    apiGet<{ items: { id: string; name: string; slug: string; parentId?: string | null }[] }>(
+      '/services/categories',
+    )
+      .then((res) => {
+        if (cancelled) return;
+        const mains = (res.items || []).filter((c) => !c.parentId).slice(0, 8);
+        setLiveCategories(mains);
+      })
+      .catch(() => {
+        if (!cancelled) setLiveCategories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, liveCategories.length]);
 
   useEffect(() => {
     const q = query.trim();
@@ -163,27 +183,32 @@ export function SearchBar({
       </form>
 
       {showPanel ? (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-line bg-surface shadow-float animate-pop-in">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full min-w-[300px] max-h-[65vh] overflow-y-auto rounded-2xl border border-line bg-surface shadow-float animate-pop-in sm:min-w-[420px]">
           {query.trim().length < 2 ? (
             <div className="p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                Popular searches
+                Active categories
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {POPULAR_SEARCHES.map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    onClick={() => {
-                      setQuery(term);
-                      go(term);
-                    }}
-                    className="rounded-full border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
+              {liveCategories.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {liveCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        onSubmitted?.();
+                        router.push(`/services?category=${encodeURIComponent(cat.slug)}`);
+                      }}
+                      className="rounded-full border border-line bg-mist px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-xs text-muted">Type at least 2 characters to search live services.</p>
+              )}
             </div>
           ) : loading ? (
             <div className="space-y-2 p-3">

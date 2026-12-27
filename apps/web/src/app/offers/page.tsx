@@ -12,13 +12,13 @@ import { CopyButton } from './CopyButton';
 export const metadata: Metadata = {
   title: 'Offers & Coupons',
   description:
-    'Current Totalcare offers, coupon codes and how to redeem them on your next booking.',
+    'Current NeedSpire offers, coupon codes and how to redeem them on your next booking.',
 };
 
 const TONE_BADGE: Record<Offer['tone'], string> = {
   brand: 'bg-brand text-white',
   success: 'bg-success text-white',
-  ink: 'bg-ink text-white',
+  ink: 'bg-ink text-surface',
 };
 
 const REDEEM_STEPS = [
@@ -221,7 +221,7 @@ export default function OffersPage() {
       </section>
 
       <section className="page-container pb-16">
-        <div className="rounded-3xl border border-line bg-ink px-6 py-10 text-center sm:px-10">
+        <div className="rounded-3xl border border-line bg-dark-panel px-6 py-10 text-center sm:px-10">
           <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Ready to use your code?
           </h2>

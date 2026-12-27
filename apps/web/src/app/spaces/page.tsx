@@ -4,7 +4,7 @@ import { SpaceCard } from '@/components/SpaceCard';
 import { getSpaces } from '@/lib/queries';
 
 export const metadata: Metadata = {
-  title: 'Spaces — TOTALCARE',
+  title: 'Spaces',
   description: 'Discover bookable venues, studios, offices and banquet halls.',
 };
 
@@ -18,8 +18,8 @@ export default async function SpacesPage() {
         title="Spaces"
         description={
           live
-            ? 'Live venues and workspaces from the TOTALCARE API.'
-            : 'Sample spaces — start the API to load live data.'
+            ? 'Verified venues, studios and workspaces available to book.'
+            : 'Sample spaces — live venues are temporarily unavailable.'
         }
       />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

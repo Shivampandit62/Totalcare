@@ -265,9 +265,15 @@ model ProviderProfile {
   bio          String?
   yearsExp     Int?
   verifiedAt   DateTime?
+  city         String?
+  address      String?
+  lat          Float?
+  lng          Float?
   ratingAvg    Float     @default(0)
   ratingCount  Int       @default(0)
+  categoryIds  String[]  @default([])
   services     Service[]
+  bookings     Booking[]
   availability ProviderAvailability[]
   spaceIds     String[]
   createdAt    DateTime  @default(now())
@@ -288,11 +294,13 @@ model ProviderAvailability {
 
 model Booking {
   id             String        @id @default(cuid())
-  serviceId      String
-  service        Service       @relation(fields: [serviceId], references: [id])
-  customerId     String
-  customer       User          @relation(fields: [customerId], references: [id])
-  slotStart      DateTime
+  serviceId         String
+  service           Service          @relation(fields: [serviceId], references: [id])
+  customerId        String
+  customer          User             @relation(fields: [customerId], references: [id])
+  providerProfileId String?
+  providerProfile   ProviderProfile? @relation(fields: [providerProfileId], references: [id])
+  slotStart         DateTime
   slotEnd        DateTime
   address        String
   notes          String?

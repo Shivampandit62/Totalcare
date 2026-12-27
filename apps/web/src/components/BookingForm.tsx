@@ -1,9 +1,12 @@
 'use client';
 
-import { BookingWizard, type BookingWizardProps } from './booking/BookingWizard';
+import {
+  QuickProviderBooking,
+  type QuickProviderBookingProps,
+} from './booking/QuickProviderBooking';
 
-export type BookingFormProps = BookingWizardProps;
+export type BookingFormProps = QuickProviderBookingProps;
 
 export function BookingForm(props: BookingFormProps) {
-  return <BookingWizard {...props} />;
+  return <QuickProviderBooking {...props} />;
 }

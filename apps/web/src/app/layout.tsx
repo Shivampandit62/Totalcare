@@ -1,23 +1,43 @@
 import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { AppShell } from '@/components/AppShell';
 import { BottomNav } from '@/components/BottomNav';
+import { ChatBot } from '@/components/ChatBot';
 import { AuthProvider } from '@/lib/auth-context';
+import { ThemeProvider } from '@/lib/theme-context';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Totalcare — Your Home, Our Care',
-    template: '%s | Totalcare',
+    default: 'NeedSpire — Every need. One place.',
+    template: '%s | NeedSpire',
   },
   description:
     'Book trusted professionals for home cleaning, repairs, salon, cooking and more — with transparent pricing and easy online booking.',
 };
 
+const THEME_INIT_SCRIPT = `
+(function(){
+  try {
+    var saved = localStorage.getItem('ns.theme');
+    var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var root = document.documentElement;
+    if (dark) {
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -26,14 +46,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen flex flex-col bg-surface text-ink antialiased">
-        <AuthProvider>
-          <Navbar />
-          <div className="flex-1 flex flex-col bottom-nav-pad">
-            <div className="flex-1 flex flex-col">{children}</div>
-            <Footer />
-          </div>
-          <BottomNav />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Navbar />
+            <AppShell>{children}</AppShell>
+            <BottomNav />
+            <ChatBot />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

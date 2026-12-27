@@ -36,7 +36,7 @@ export function ServiceCard({ service, className, compact }: Props) {
             Popular
           </span>
         ) : null}
-        <span className="absolute bottom-3 left-3 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+        <span className="absolute bottom-3 left-3 rounded-full bg-dark-panel/80 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
           {formatDuration(service.durationMinutes)}
         </span>
       </div>

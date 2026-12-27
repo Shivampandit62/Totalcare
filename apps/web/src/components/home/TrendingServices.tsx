@@ -14,7 +14,7 @@ export function TrendingServices({ services, live }: { services: ServiceItem[]; 
             title="What everyone is booking"
             description={
               live
-                ? 'Trending on the Totalcare platform right now.'
+                ? 'Trending on the NeedSpire platform right now.'
                 : 'Sample catalog — start the API to load live trending data.'
             }
             action={
@@ -32,14 +32,12 @@ export function TrendingServices({ services, live }: { services: ServiceItem[]; 
         </Reveal>
 
         {services.length ? (
-          <div className="no-scrollbar -mx-5 mt-8 overflow-x-auto px-5 pb-2 md:-mx-8 md:px-8">
-            <div className="flex w-max gap-5">
-              {services.map((s, i) => (
-                <Reveal key={s.id} delay={i * 60} className="w-72 shrink-0 sm:w-80">
-                  <ServiceCard service={s} compact className="h-full" />
-                </Reveal>
-              ))}
-            </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {services.slice(0, 8).map((s, i) => (
+              <Reveal key={s.id} delay={(i % 4) * 50} className="h-full">
+                <ServiceCard service={s} compact className="h-full" />
+              </Reveal>
+            ))}
           </div>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center">

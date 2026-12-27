@@ -7,12 +7,12 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { IsObject, IsOptional } from 'class-validator';
+import { IsDefined, IsOptional } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { Roles } from '../auth/roles.decorator';
 
 class UpsertSettingDto {
-  @IsObject()
+  @IsDefined()
   value!: unknown;
 
   @IsOptional()
@@ -38,7 +38,20 @@ export class AdminController {
       orders,
     ] = await Promise.all([
       this.prisma.user.count(),
-      this.prisma.service.count({ where: { isActive: true } }),
+      this.prisma.service.count({
+        where: {
+          isActive: true,
+          OR: [
+            { categoryId: null },
+            {
+              category: {
+                isActive: true,
+                OR: [{ parentId: null }, { parent: { isActive: true } }],
+              },
+            },
+          ],
+        },
+      }),
       this.prisma.space.count({ where: { isActive: true } }),
       this.prisma.booking.count(),
       this.prisma.booking.groupBy({ by: ['status'], _count: true }),
@@ -115,7 +128,7 @@ export class AdminController {
   }
 
   @Patch('settings/:key')
-  @Roles('SUPER_ADMIN')
+  @Roles('SUPER_ADMIN', 'ORG_ADMIN')
   async upsertSetting(@Param('key') key: string, @Body() dto: UpsertSettingDto) {
     return this.prisma.setting.upsert({
       where: { key },

@@ -3,14 +3,14 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Cancellation & Refund Policy',
-  description: 'How to cancel a Totalcare booking, when refunds apply and how they are processed.',
+  description: 'How to cancel a NeedSpire booking, when refunds apply and how they are processed.',
 };
 
 const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: '1. Overview',
     p: [
-      'Plans change — and we would rather you cancel than no-show. This policy explains how to cancel a booking, when charges may apply and how refunds are handled on Totalcare.',
+      'Plans change — and we would rather you cancel than no-show. This policy explains how to cancel a booking, when charges may apply and how refunds are handled on NeedSpire.',
       'You can cancel a booking yourself from your dashboard at any time while it is pending, confirmed or in progress.',
     ],
   },
@@ -40,7 +40,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: '5. How refunds work',
     p: [
       'Approved refunds are initiated to the original payment method and are reflected against the booking in your dashboard.',
-      'Totalcare currently operates a simulated payments environment, so refunds are recorded in-app for demonstration purposes and no real money moves at this stage. When live payments are enabled, standard refund timelines will apply and this policy will be updated accordingly.',
+      'NeedSpire currently operates a simulated payments environment, so refunds are recorded in-app for demonstration purposes and no real money moves at this stage. When live payments are enabled, standard refund timelines will apply and this policy will be updated accordingly.',
     ],
   },
   {

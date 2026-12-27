@@ -4,11 +4,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
+import { SortMenu } from '@/components/SortMenu';
 import {
   SORT_OPTIONS,
   type SortKey,
   buildBrowseUrl,
-  normalizeSort,
 } from '@/lib/search-params';
 
 type Props = {
@@ -54,7 +54,7 @@ export function ServiceFilters({ categories, q, category, sort, className }: Pro
       <div
         role="group"
         aria-label="Filter by category"
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar"
+        className="-mx-1 flex gap-2 overflow-x-auto overflow-y-hidden px-1 pb-1 no-scrollbar"
       >
         <Link href={buildBrowseUrl('/services', { q, sort })} className={chipClass(null)}>
           All
@@ -112,32 +112,13 @@ export function ServiceFilters({ categories, q, category, sort, className }: Pro
           ) : null}
         </div>
 
-        <label className="relative shrink-0 sm:w-52">
-          <span className="sr-only">Sort services</span>
-          <select
-            value={sort}
-            onChange={(e) =>
-              apply({ q, category, sort: normalizeSort(e.target.value) })
-            }
-            className="h-11 w-full cursor-pointer appearance-none rounded-full border border-line bg-surface pl-4 pr-9 text-sm font-bold text-ink-soft transition hover:border-brand focus:border-brand focus:outline-none"
-          >
-            {SORT_OPTIONS.map((o) => (
-              <option key={o.key} value={o.key}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <svg
-            aria-hidden
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
-          >
-            <path d="M5 7.5l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </label>
+        <SortMenu
+          value={sort}
+          options={SORT_OPTIONS.map((o) => ({ value: o.key, label: o.label }))}
+          onChange={(nextSort) => apply({ q, category, sort: nextSort })}
+          ariaLabel="Sort services"
+          className="sm:w-52"
+        />
 
         {hasFilters ? (
           <Link

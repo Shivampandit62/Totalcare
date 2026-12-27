@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { SectionHeading } from '@/components/SectionHeading';
 
 export const metadata: Metadata = {
-  title: 'About — TOTALCARE',
+  title: 'About',
   description:
-    'TOTALCARE is a universal service, space discovery and arrangement ecosystem — one account for everything your home and events need.',
+    'NeedSpire is a universal service, space discovery and arrangement ecosystem — one account for everything your home and events need.',
 };
 
 const steps = [
@@ -48,7 +48,7 @@ export default function AboutPage() {
       <SectionHeading
         eyebrow="About"
         title="One place for every need"
-        description="TOTALCARE is a universal service, space discovery and arrangement ecosystem."
+        description="NeedSpire is a universal service, space discovery and arrangement ecosystem."
       />
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-muted sm:text-base">
         <p>
