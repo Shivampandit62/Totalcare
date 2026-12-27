@@ -1,0 +1,46 @@
+{
+  "name": "totalcare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TOTALCARE — EVERY NEED. ONE PLACE. Universal Service, Space Discovery and Arrangement Ecosystem.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev -w @totalcare/web",
+    "dev:api": "npm run dev -w @totalcare/api",
+    "start": "node scripts/start.mjs",
+    "build": "npm run build -w @totalcare/shared && npm run build -w @totalcare/api && npm run build -w @totalcare/web",
+    "build:web": "npm run build -w @totalcare/web",
+    "build:api": "npm run build -w @totalcare/api",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck -w @totalcare/shared && npm run typecheck -w @totalcare/api && npm run typecheck -w @totalcare/web",
+    "test": "npm run test -w @totalcare/api && npm run test -w @totalcare/shared",
+    "test:api": "npm run test -w @totalcare/api",
+    "db:start": "node scripts/db-server.mjs",
+    "db:migrate": "npm run db:migrate -w @totalcare/api",
+    "db:deploy": "npm run db:deploy -w @totalcare/api",
+    "db:seed": "npm run db:seed -w @totalcare/api",
+    "db:reset": "npm run db:reset -w @totalcare/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.46.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "@parcel/watcher@2.6.0": true,
+    "msgpackr-extract@3.0.7": true
+  }
+}

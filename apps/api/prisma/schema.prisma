@@ -1,0 +1,800 @@
+// TOTALCARE — Universal Service & Arrangement Ecosystem
+// 40 models across 5 product engines:
+//   1. Service Marketplace  2. Space Discovery  3. Arrangement (Events)
+//   4. Commerce/Orders      5. Support & Messaging
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────── Core / Identity ───────────────────────────
+
+enum RoleName {
+  SUPER_ADMIN
+  ORG_ADMIN
+  STAFF
+  PROVIDER
+  CUSTOMER
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  name           String
+  phone          String?
+  avatarUrl      String?
+  emailVerified  DateTime?
+  phoneVerified  DateTime?
+  isActive       Boolean   @default(true)
+  lastLoginAt    DateTime?
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  roles          UserRole[]
+  sessions       Session[]
+  providerProfile ProviderProfile?
+  bookings       Booking[]
+  quotes         Quote[]         @relation("QuoteSender")
+  reviews        Review[]
+  spaceBookings  SpaceBooking[]
+  events         Event[]
+  tickets        Ticket[]
+  orders         Order[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]      @relation("AuditActor")
+  messages       Message[]
+  conversations  ConversationParticipant[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  logoUrl   String?
+  phone     String?
+  website   String?
+  isActive  Boolean  @default(true)
+  users     User[]
+  services  Service[]
+  spaces    Space[]
+  events    Event[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        RoleName         @unique
+  description String?
+  permissions RolePermission[]
+  users       UserRole[]
+  createdAt   DateTime         @default(now())
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  userId   String
+  roleId   String
+  user     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@id([userId, roleId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshToken String   @unique
+  userAgent    String?
+  ip           String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entity     String
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([entity, entityId])
+  @@index([action])
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  group     String   @default("general")
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  url        String
+  kind       String   @default("image")
+  alt        String?
+  width      Int?
+  height     Int?
+  provider   String?
+  externalId String?
+  createdAt  DateTime @default(now())
+
+  @@index([kind])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  channel   String   @default("IN_APP")
+  data      Json?
+  readAt    DateTime?
+  sentAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+}
+
+// ─────────────────────────── Engine 1: Service Marketplace ───────────────────────────
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  PROCESSED
+}
+
+model ServiceCategory {
+  id          String          @id @default(cuid())
+  name        String
+  slug        String          @unique
+  description String?
+  iconUrl     String?
+  parentId    String?
+  parent      ServiceCategory? @relation("CategoryTree", fields: [parentId], references: [id])
+  children    ServiceCategory[] @relation("CategoryTree")
+  services    Service[]
+  sortOrder   Int             @default(0)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([parentId])
+}
+
+model Service {
+  id             String          @id @default(cuid())
+  organizationId String?
+  organization   Organization?   @relation(fields: [organizationId], references: [id])
+  categoryId      String?
+  category        ServiceCategory? @relation(fields: [categoryId], references: [id])
+  title           String
+  slug            String          @unique
+  description     String
+  basePrice       Decimal         @db.Decimal(12, 2)
+  priceUnit       String          @default("fixed")
+  durationMinutes Int?
+  mediaIds        String[]
+  isActive        Boolean         @default(true)
+  isFeatured      Boolean         @default(false)
+  metadata        Json?
+  providerProfile ProviderProfile? @relation(fields: [providerProfileId], references: [id])
+  providerProfileId String?
+  bookings        Booking[]
+  reviews         Review[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([categoryId])
+  @@index([organizationId])
+  @@index([providerProfileId])
+}
+
+model ProviderProfile {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName  String
+  headline     String?
+  bio          String?
+  yearsExp     Int?
+  verifiedAt   DateTime?
+  ratingAvg    Float     @default(0)
+  ratingCount  Int       @default(0)
+  services     Service[]
+  availability ProviderAvailability[]
+  spaceIds     String[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ProviderAvailability {
+  id                String          @id @default(cuid())
+  providerProfileId String
+  providerProfile   ProviderProfile @relation(fields: [providerProfileId], references: [id], onDelete: Cascade)
+  weekday           Int
+  startTime         String
+  endTime           String
+  createdAt         DateTime        @default(now())
+
+  @@index([providerProfileId, weekday])
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  serviceId      String
+  service        Service       @relation(fields: [serviceId], references: [id])
+  customerId     String
+  customer       User          @relation(fields: [customerId], references: [id])
+  slotStart      DateTime
+  slotEnd        DateTime
+  address        String
+  notes          String?
+  quantity       Int           @default(1)
+  status         BookingStatus @default(PENDING)
+  quotedTotal    Decimal?      @db.Decimal(12, 2)
+  currency       String        @default("USD")
+  statusHistory  BookingHistory[]
+  quotes         Quote[]
+  payment        Payment?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([serviceId])
+  @@index([customerId])
+  @@index([status])
+  @@index([slotStart])
+}
+
+model BookingHistory {
+  id        String        @id @default(cuid())
+  bookingId String
+  booking   Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  status    BookingStatus
+  note      String?
+  changedBy String?
+  createdAt DateTime      @default(now())
+
+  @@index([bookingId])
+}
+
+model Quote {
+  id          String      @id @default(cuid())
+  bookingId   String
+  booking     Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sentById    String?
+  sentBy      User?       @relation("QuoteSender", fields: [sentById], references: [id], onDelete: SetNull)
+  status      QuoteStatus @default(DRAFT)
+  totalAmount Decimal     @db.Decimal(12, 2)
+  currency    String      @default("USD")
+  validUntil  DateTime?
+  acceptedAt  DateTime?
+  rejectedAt  DateTime?
+  items       QuoteItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([bookingId])
+  @@index([status])
+}
+
+model QuoteItem {
+  id          String  @id @default(cuid())
+  quoteId     String
+  quote       Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  description String
+  amount      Decimal @db.Decimal(12, 2)
+  quantity    Int     @default(1)
+
+  @@index([quoteId])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  bookingId     String        @unique
+  booking       Booking       @relation(fields: [bookingId], references: [id])
+  amount        Decimal       @db.Decimal(12, 2)
+  currency      String        @default("USD")
+  status        PaymentStatus @default(PENDING)
+  provider      String?
+  transactionId String?
+  method        String?
+  capturedAt    DateTime?
+  metadata      Json?
+  refunds       Refund[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status])
+}
+
+model Refund {
+  id            String       @id @default(cuid())
+  paymentId     String
+  payment       Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  amount        Decimal      @db.Decimal(12, 2)
+  status        RefundStatus @default(REQUESTED)
+  reason        String?
+  processedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([paymentId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  serviceId  String?
+  service    Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  rating     Int
+  comment    String?
+  reply      String?
+  repliedAt  DateTime?
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([serviceId])
+  @@index([authorId])
+  @@index([rating])
+}
+
+// ─────────────────────────── Engine 2: Space Discovery ───────────────────────────
+
+enum SpaceBookingStatus {
+  REQUESTED
+  HELD
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model Space {
+  id             String    @id @default(cuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  hostId         String?
+  title          String
+  slug           String    @unique
+  description    String
+  address        String
+  city           String
+  country        String    @default("US")
+  lat            Float?
+  lng            Float?
+  capacity       Int
+  hourlyRate     Decimal?  @db.Decimal(12, 2)
+  dailyRate      Decimal?  @db.Decimal(12, 2)
+  currency       String    @default("USD")
+  amenities      SpaceAmenity[]
+  mediaIds       String[]
+  isActive       Boolean   @default(true)
+  isFeatured     Boolean   @default(false)
+  ratingAvg      Float     @default(0)
+  ratingCount    Int       @default(0)
+  bookings       SpaceBooking[]
+  availability   SpaceAvailabilityRule[]
+  priceRules     SpacePriceRule[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([city])
+  @@index([organizationId])
+  @@index([hostId])
+}
+
+model SpaceAmenity {
+  id      String  @id @default(cuid())
+  spaceId String
+  space   Space   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  key     String
+  label   String
+  icon    String?
+
+  @@index([spaceId])
+}
+
+model SpaceAvailabilityRule {
+  id        String   @id @default(cuid())
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  weekday   Int
+  startTime String
+  endTime   String
+
+  @@index([spaceId, weekday])
+}
+
+model SpacePriceRule {
+  id        String   @id @default(cuid())
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  startDate DateTime
+  endDate   DateTime
+  rate      Decimal  @db.Decimal(12, 2)
+  unit      String   @default("hour")
+
+  @@index([spaceId, startDate])
+}
+
+model SpaceBooking {
+  id        String              @id @default(cuid())
+  spaceId   String
+  space     Space               @relation(fields: [spaceId], references: [id])
+  guestId   String
+  guest     User                @relation(fields: [guestId], references: [id])
+  date      DateTime            @db.Date
+  startHour Int
+  endHour   Int
+  guests    Int
+  notes     String?
+  status    SpaceBookingStatus  @default(REQUESTED)
+  totalAmount Decimal?          @db.Decimal(12, 2)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([spaceId, date])
+  @@index([guestId])
+  @@index([status])
+}
+
+// ─────────────────────────── Engine 3: Arrangement (Events) ───────────────────────────
+
+enum EventStatus {
+  DRAFT
+  PLANNING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  BLOCKED
+  DONE
+}
+
+model Event {
+  id             String      @id @default(cuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  ownerId        String
+  owner          User        @relation(fields: [ownerId], references: [id])
+  title          String
+  description    String?
+  eventType      String?
+  startDate      DateTime
+  endDate        DateTime
+  budget         Decimal?    @db.Decimal(12, 2)
+  currency       String      @default("USD")
+  status         EventStatus @default(DRAFT)
+  tasks          EventTask[]
+  vendors        EventVendor[]
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([startDate])
+}
+
+model EventTask {
+  id        String     @id @default(cuid())
+  eventId   String
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title     String
+  notes     String?
+  status    TaskStatus @default(TODO)
+  dueDate   DateTime?
+  assigneeId String?
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([eventId])
+  @@index([status])
+}
+
+model EventVendor {
+  id           String   @id @default(cuid())
+  eventId      String
+  event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  serviceId    String?
+  providerName String
+  contact      String?
+  role         String?
+  quotedAmount Decimal? @db.Decimal(12, 2)
+  status       String   @default("PROSPECT")
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([eventId])
+}
+
+// ─────────────────────────── Engine 4: Commerce / Orders ───────────────────────────
+
+enum OrderStatus {
+  DRAFT
+  PLACED
+  PAID
+  FULFILLING
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  VOID
+}
+
+model Order {
+  id         String      @id @default(cuid())
+  customerId String
+  customer   User        @relation(fields: [customerId], references: [id])
+  number     String      @unique
+  status     OrderStatus @default(DRAFT)
+  totalAmount Decimal    @db.Decimal(12, 2)
+  currency   String      @default("USD")
+  items      OrderItem[]
+  invoice    Invoice?
+  metadata   Json?
+  placedAt   DateTime?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  serviceId   String?
+  title       String
+  unitPrice   Decimal @db.Decimal(12, 2)
+  quantity    Int     @default(1)
+  subtotal    Decimal @db.Decimal(12, 2)
+
+  @@index([orderId])
+}
+
+model Invoice {
+  id         String        @id @default(cuid())
+  orderId    String        @unique
+  order      Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  number     String        @unique
+  status     InvoiceStatus @default(DRAFT)
+  dueDate    DateTime?
+  paidAt     DateTime?
+  totalAmount Decimal       @db.Decimal(12, 2)
+  currency   String        @default("USD")
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([status])
+}
+
+// ─────────────────────────── Engine 5: Support & Messaging ───────────────────────────
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model Ticket {
+  id           String         @id @default(cuid())
+  ticketNumber String         @unique @default(cuid())
+  customerId   String
+  customer     User           @relation(fields: [customerId], references: [id])
+  subject      String
+  category     String?
+  status       TicketStatus   @default(OPEN)
+  priority     TicketPriority @default(NORMAL)
+  assigneeId   String?
+  messages     TicketMessage[]
+  events       TicketEvent[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([customerId])
+  @@index([status])
+  @@index([assigneeId])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  body      String
+  isInternal Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+model TicketEvent {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  action    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+model Conversation {
+  id           String                   @id @default(cuid())
+  title        String?
+  participants ConversationParticipant[]
+  messages     Message[]
+  lastMessageAt DateTime?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+}
+
+model ConversationParticipant {
+  conversationId String
+  userId         String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt       DateTime     @default(now())
+  leftAt         DateTime?
+  lastReadAt     DateTime?
+
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+// ─────────────────────────── Platform / Ops ───────────────────────────
+
+enum IntegrationProvider {
+  STRIPE
+  PAYPAL
+  TWILIO
+  SENDGRID
+  RESEND
+  GOOGLE_CALENDAR
+  CUSTOM
+}
+
+model Integration {
+  id         String              @id @default(cuid())
+  provider   IntegrationProvider
+  label      String
+  isActive   Boolean             @default(false)
+  config     Json?
+  credentials Json?
+  lastSyncAt DateTime?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@unique([provider, label])
+}
+
+enum JobStatus {
+  QUEUED
+  ACTIVE
+  COMPLETED
+  FAILED
+ DELAYED
+}
+
+model JobRun {
+  id        String    @id @default(cuid())
+  queue     String
+  name      String
+  status    JobStatus @default(QUEUED)
+  payload   Json?
+  result    Json?
+  error     String?
+  attempts  Int       @default(0)
+  startedAt DateTime?
+  finishedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([queue, status])
+  @@index([name])
+}
