@@ -24,7 +24,7 @@ const inputClass =
   'mt-1.5 w-full rounded-xl border border-line bg-mist px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:bg-surface focus:ring-4 focus:ring-brand/10';
 
 export default function ProfilePage() {
-  const { user, ready, logout } = useAuth();
+  const { user, ready, logout, updateUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const [profile, setProfile] = useState<ProfileUser | null>(null);
@@ -61,6 +61,12 @@ export default function ProfilePage() {
           setName(u.value.name ?? '');
           setPhone(u.value.phone ?? '');
           setAvatarUrl(u.value.avatarUrl ?? '');
+          if (u.value.name || u.value.avatarUrl !== undefined) {
+            updateUser({
+              ...(u.value.name ? { name: u.value.name } : {}),
+              avatarUrl: u.value.avatarUrl ?? null,
+            });
+          }
         } else {
           setFetchError('Showing locally saved account details.');
           setProfile({ id: user.id, email: user.email, name: user.name, roles: user.roles });
@@ -82,7 +88,7 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [ready, user]);
+  }, [ready, user, updateUser]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -120,12 +126,23 @@ export default function ProfilePage() {
       setPhone(updated.phone ?? phoneTrim);
       setAvatarUrl(updated.avatarUrl ?? avatarTrim);
       setSaved(true);
+      updateUser({
+        name: updated.name ?? nameTrim,
+        avatarUrl: (updated.avatarUrl ?? avatarTrim) || null,
+      });
 
       try {
         const raw = localStorage.getItem('tc.user');
         if (raw) {
           const parsed = JSON.parse(raw) as { name?: string; [k: string]: unknown };
-          localStorage.setItem('tc.user', JSON.stringify({ ...parsed, name: updated.name }));
+          localStorage.setItem(
+            'tc.user',
+            JSON.stringify({
+              ...parsed,
+              name: updated.name ?? nameTrim,
+              avatarUrl: (updated.avatarUrl ?? avatarTrim) || null,
+            }),
+          );
         }
       } catch {
         /* ignore */

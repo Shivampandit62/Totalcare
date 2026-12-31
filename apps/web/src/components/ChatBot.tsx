@@ -55,19 +55,14 @@ export function ChatBot() {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, open]);
 
-  const isAdmin =
-    !!user && (user.roles.includes('SUPER_ADMIN') || user.roles.includes('ORG_ADMIN'));
-  const isPro = !!user && (user.roles.includes('PROVIDER') || user.roles.includes('STAFF'));
-
-  // Hide on auth screens, admin/provider workspaces, and customer dashboard (single clean workspace)
+  // Hide only on auth screens and dedicated workspaces — never based on user role,
+  // so home/other pages keep their normal look for every logged-in user.
   if (
     pathname.startsWith('/login') ||
     pathname.startsWith('/register') ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/provider') ||
-    pathname.startsWith('/dashboard') ||
-    isAdmin ||
-    isPro
+    pathname.startsWith('/dashboard')
   ) {
     return null;
   }

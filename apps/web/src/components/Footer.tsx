@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAuth } from '@/lib/auth-context';
 import { apiGet } from '@/lib/api-client';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -46,43 +45,41 @@ const legal = [
 const socials = [
   {
     label: 'Instagram',
-    href: 'https://instagram.com',
+    href: 'https://www.instagram.com/needspire?jplx=MXdibXE4OWswa21pdg==',
     icon: (
       <path d="M12 7.6A4.4 4.4 0 1016.4 12 4.4 4.4 0 0012 7.6zm0 7.2A2.8 2.8 0 1114.8 12 2.8 2.8 0 0112 14.8zM17.6 6a1 1 0 11-1 1 1 1 0 011-1zM12 3.6c2.7 0 3 0 4.1.06a5.6 5.6 0 011.9.35 3.9 3.9 0 012.2 2.2 5.6 5.6 0 01.35 1.9c.05 1.1.06 1.4.06 4.1s0 3-.06 4.1a5.6 5.6 0 01-.35 1.9 3.9 3.9 0 01-2.2 2.2 5.6 5.6 0 01-1.9.35c-1.1.05-1.4.06-4.1.06s-3 0-4.1-.06a5.6 5.6 0 01-1.9-.35 3.9 3.9 0 01-2.2-2.2 5.6 5.6 0 01-.35-1.9C3.6 15 3.6 14.7 3.6 12s0-3 .06-4.1a5.6 5.6 0 01.35-1.9 3.9 3.9 0 012.2-2.2 5.6 5.6 0 011.9-.35C9 3.6 9.3 3.6 12 3.6zm0-1.6c-2.8 0-3.1 0-4.2.06a7.2 7.2 0 00-2.4.46 5.5 5.5 0 00-3.1 3.1 7.2 7.2 0 00-.46 2.4C1.6 8.9 1.6 9.2 1.6 12s0 3.1.06 4.2a7.2 7.2 0 00.46 2.4 5.5 5.5 0 003.1 3.1 7.2 7.2 0 002.4.46c1.1.05 1.4.06 4.2.06s3.1 0 4.2-.06a7.2 7.2 0 002.4-.46 5.5 5.5 0 003.1-3.1 7.2 7.2 0 00.46-2.4c.05-1.1.06-1.4.06-4.2s0-3.1-.06-4.2a7.2 7.2 0 00-.46-2.4 5.5 5.5 0 00-3.1-3.1 7.2 7.2 0 00-2.4-.46C15.1 2 14.8 2 12 2z" />
     ),
   },
   {
     label: 'Facebook',
-    href: 'https://facebook.com',
+    href: 'https://www.facebook.com/share/1FAo1dNQbe/',
     icon: (
       <path d="M14 8.5h2.5V5.8c-.4-.06-1.9-.2-3.6-.2-3.5 0-5.4 2-5.4 5.3v2.6H5v3h2.5V22h3.4v-5.5H14l.5-3h-3.6v-2.3c0-1.4.4-2.7 2.6-2.7z" />
     ),
   },
   {
     label: 'X',
-    href: 'https://x.com',
+    href: 'https://x.com/Needspire',
     icon: <path d="M17.6 3h3l-6.6 7.5L22 21h-6.2l-4.4-5.7L6.3 21H3.2l7-8L2.5 3h6.3l4 5.3L17.6 3zm-1.1 16.2h1.7L7.6 4.7H5.8l10.7 14.5z" />,
   },
   {
-    label: 'YouTube',
-    href: 'https://youtube.com',
+    label: 'Reddit',
+    href: 'https://www.reddit.com/user/officialNeedspire/',
     icon: (
-      <path d="M21.6 7.2a2.5 2.5 0 00-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 002.4 7.2 26 26 0 002 12a26 26 0 00.4 4.8 2.5 2.5 0 001.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 001.8-1.8A26 26 0 0022 12a26 26 0 00-.4-4.8zM10 15V9l5.2 3L10 15z" />
+      <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z" />
     ),
   },
 ];
 
 export function Footer() {
   const pathname = usePathname() || '/';
-  const { user } = useAuth();
   const [activeCategories, setActiveCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
-  const isAdmin =
-    !!user && (user.roles.includes('SUPER_ADMIN') || user.roles.includes('ORG_ADMIN'));
-  const isPro = !!user && (user.roles.includes('PROVIDER') || user.roles.includes('STAFF'));
-  const providerWorkspace = !isAdmin && (isPro || pathname.startsWith('/provider'));
+  // Workspace footers only on their own routes — home/other pages keep the normal footer.
+  const adminWorkspace = pathname.startsWith('/admin');
+  const providerWorkspace = !adminWorkspace && pathname.startsWith('/provider');
 
   useEffect(() => {
-    if (isAdmin || providerWorkspace || pathname.startsWith('/admin')) return;
+    if (adminWorkspace || providerWorkspace) return;
     let cancelled = false;
     apiGet<{ items: { id: string; name: string; slug: string; parentId?: string | null }[] }>(
       '/services/categories',
@@ -97,13 +94,13 @@ export function Footer() {
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, providerWorkspace, pathname]);
+  }, [adminWorkspace, providerWorkspace]);
 
   if (pathname.startsWith('/login') || pathname.startsWith('/register')) {
     return null;
   }
 
-  if (isAdmin || pathname.startsWith('/admin')) {
+  if (adminWorkspace) {
     return (
       <footer className="mt-auto border-t border-line bg-mist">
         <div className="page-container flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
@@ -141,7 +138,7 @@ export function Footer() {
                   key={s.label}
                   href={s.href}
                   target="_blank"
-                  rel="noreferrer noopener"
+                  rel="noopener noreferrer"
                   aria-label={s.label}
                   className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-brand hover:text-brand"
                 >

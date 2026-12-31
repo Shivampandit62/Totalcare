@@ -9,6 +9,8 @@ export type AuthUser = {
   name: string;
   roles: string[];
   organizationId?: string | null;
+  avatarUrl?: string | null;
+  phone?: string | null;
 };
 
 export type OtpPurpose = 'login' | 'register';
@@ -48,6 +50,7 @@ type AuthState = {
     profile?: OtpProfile,
   ) => Promise<AuthUser>;
   logout: () => void;
+  updateUser: (patch: Partial<AuthUser>) => void;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -189,9 +192,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccessToken(null);
   }, []);
 
+  const updateUser = useCallback((patch: Partial<AuthUser>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      try {
+        localStorage.setItem(USER_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, []);
+
   const value = useMemo(
-    () => ({ user, accessToken, ready, login, register, requestOtp, verifyOtp, logout }),
-    [user, accessToken, ready, login, register, requestOtp, verifyOtp, logout],
+    () => ({ user, accessToken, ready, login, register, requestOtp, verifyOtp, logout, updateUser }),
+    [user, accessToken, ready, login, register, requestOtp, verifyOtp, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

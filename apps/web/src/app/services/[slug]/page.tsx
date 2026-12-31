@@ -6,6 +6,7 @@ import { formatDuration, money } from '@/lib/format';
 import { categoryName, serviceImage } from '@/lib/catalog';
 import { StarRating } from '@/components/StarRating';
 import { ServiceCard } from '@/components/ServiceCard';
+import { WishlistButton } from '@/components/WishlistButton';
 import { BookingForm } from '@/components/BookingForm';
 import { MobileBookingBar } from '@/components/ServiceDetail';
 import type { ServiceItem, ServiceMetadata } from '@/lib/types';
@@ -184,13 +185,16 @@ export default async function ServiceDetailPage({
               {service.description}
             </p>
           </div>
-          <div className="shrink-0 rounded-2xl border border-line bg-mist px-5 py-4 sm:text-right">
-            <p className="text-xs text-muted">Starts at</p>
-            <p className="mt-1 text-2xl font-extrabold text-ink">
-              {money(service.basePrice)}
-              <span className="text-sm font-semibold text-muted"> / {service.priceUnit}</span>
-            </p>
-            <p className="mt-1 text-[11px] text-muted">Final quote confirmed by your provider</p>
+          <div className="flex shrink-0 flex-col items-stretch gap-3 sm:items-end">
+            <div className="rounded-2xl border border-line bg-mist px-5 py-4 sm:text-right">
+              <p className="text-xs text-muted">Starts at</p>
+              <p className="mt-1 text-2xl font-extrabold text-ink">
+                {money(service.basePrice)}
+                <span className="text-sm font-semibold text-muted"> / {service.priceUnit}</span>
+              </p>
+              <p className="mt-1 text-[11px] text-muted">Final quote confirmed by your provider</p>
+            </div>
+            <WishlistButton service={service} className="self-end" />
           </div>
         </div>
       </div>

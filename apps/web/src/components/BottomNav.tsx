@@ -223,16 +223,13 @@ function BottomNavInner() {
 
   useEffect(() => setMounted(true), []);
 
-  const isAdmin =
-    !!user && (user.roles.includes('SUPER_ADMIN') || user.roles.includes('ORG_ADMIN'));
   const isPro = !!user && (user.roles.includes('PROVIDER') || user.roles.includes('STAFF'));
 
-  // Hide on auth screens and admin workspace
+  // Hide only on auth screens and admin workspace route — role never changes other pages.
   if (
     pathname.startsWith('/login') ||
     pathname.startsWith('/register') ||
-    pathname.startsWith('/admin') ||
-    isAdmin
+    pathname.startsWith('/admin')
   ) {
     return null;
   }
