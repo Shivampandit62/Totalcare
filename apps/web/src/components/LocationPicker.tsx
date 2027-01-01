@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { CITIES, areasFor, readLocation, writeLocation, type SavedLocation } from '@/lib/locations';
+import {
+  CITIES,
+  areasFor,
+  hasSavedLocation,
+  readLocation,
+  writeLocation,
+  type SavedLocation,
+} from '@/lib/locations';
+import { detectLocationByIp } from '@/lib/ip-location';
 import { cn } from '@/lib/cn';
 
 type PanelPos = {
@@ -53,6 +61,8 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
   const [city, setCity] = useState('Mumbai');
   const [query, setQuery] = useState('');
   const [pos, setPos] = useState<PanelPos | null>(null);
+  const [detectingIp, setDetectingIp] = useState(false);
+  const [ipStatus, setIpStatus] = useState<string | null>(null);
 
   const reposition = useCallback(() => {
     const rect = btnRef.current?.getBoundingClientRect();
@@ -60,11 +70,26 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
     setPos(computePos(rect));
   }, []);
 
-  // Hydrate from storage + listen for external changes
+  // Hydrate from storage + auto-detect via IP on first visit + listen for external changes
   useEffect(() => {
     const initial = readLocation();
     setLoc(initial);
     setCity(initial.city);
+
+    let cancelled = false;
+    if (!hasSavedLocation()) {
+      setDetectingIp(true);
+      void detectLocationByIp()
+        .then((detected) => {
+          if (cancelled || !detected || hasSavedLocation()) return;
+          setLoc(detected);
+          setCity(detected.city);
+          writeLocation(detected);
+        })
+        .finally(() => {
+          if (!cancelled) setDetectingIp(false);
+        });
+    }
 
     const onChange = (e: Event) => {
       const detail = (e as CustomEvent<SavedLocation>).detail;
@@ -74,7 +99,10 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
       }
     };
     window.addEventListener('tc:location', onChange);
-    return () => window.removeEventListener('tc:location', onChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('tc:location', onChange);
+    };
   }, []);
 
   // Close on outside click / Escape / route change
@@ -132,11 +160,30 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
     requestAnimationFrame(() => searchRef.current?.focus());
   }
 
+  async function detectViaIp() {
+    setDetectingIp(true);
+    setIpStatus(null);
+    const detected = await detectLocationByIp();
+    setDetectingIp(false);
+    if (detected) {
+      setLoc(detected);
+      setCity(detected.city);
+      writeLocation(detected);
+      setIpStatus(`Detected via IP: ${detected.area ? `${detected.area}, ` : ''}${detected.city}`);
+      setQuery('');
+    } else {
+      setIpStatus('Could not detect location from IP — please select manually.');
+    }
+  }
+
   function selectCity(name: string) {
     setCity(name);
+    setIpStatus(null);
     // Reset area when switching to a different city (invalid combo)
     const next: SavedLocation =
-      name === loc.city ? loc : { city: name, area: '' };
+      name === loc.city
+        ? { ...loc, source: 'manual' }
+        : { city: name, area: '', source: 'manual' };
     setLoc(next);
     writeLocation(next);
     if (areaListRef.current) areaListRef.current.scrollTop = 0;
@@ -144,7 +191,8 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
 
   function pickArea(area: string, cityOverride?: string) {
     const c = cityOverride ?? city;
-    const next: SavedLocation = { city: c, area };
+    setIpStatus(null);
+    const next: SavedLocation = { city: c, area, source: 'manual' };
     setLoc(next);
     setCity(c);
     writeLocation(next);
@@ -178,7 +226,14 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
             </svg>
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted">Current location</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Current location</p>
+              {loc.source === 'ip' ? (
+                <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-brand">
+                  IP detected
+                </span>
+              ) : null}
+            </div>
             <p className="mt-0.5 truncate text-sm font-extrabold text-ink">
               {loc.area ? `${loc.area}, ` : ''}
               {loc.city}
@@ -195,6 +250,30 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
             Change
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => void detectViaIp()}
+          disabled={detectingIp}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-brand-line bg-brand-soft/70 px-3 py-2 text-xs font-bold text-brand transition hover:bg-brand-soft disabled:opacity-60"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            className={cn('h-3.5 w-3.5', detectingIp && 'animate-spin')}
+            aria-hidden
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3" strokeLinecap="round" />
+            <circle cx="12" cy="12" r="8" strokeDasharray="3 3" opacity={0.45} />
+          </svg>
+          {detectingIp ? 'Detecting location from IP…' : 'Detect my location (IP)'}
+        </button>
+        {ipStatus ? (
+          <p className="mt-1.5 text-center text-[11px] font-semibold text-muted">{ipStatus}</p>
+        ) : null}
       </div>
 
       {/* Search */}
@@ -411,7 +490,9 @@ export function LocationPicker({ compact = false }: { compact?: boolean }) {
             {loc.city}
           </span>
           {!compact ? (
-            <span className="block text-[11px] leading-tight text-muted">Change location</span>
+            <span className="block text-[11px] leading-tight text-muted">
+              {detectingIp ? 'Detecting…' : loc.source === 'ip' ? 'Via IP · Change' : 'Change location'}
+            </span>
           ) : null}
         </span>
         <svg

@@ -43,7 +43,25 @@ export function areasFor(city: string): string[] {
 
 const STORAGE_KEY = 'tc.location';
 
-export type SavedLocation = { city: string; area: string };
+export type SavedLocation = {
+  city: string;
+  area: string;
+  lat?: number;
+  lng?: number;
+  source?: 'manual' | 'ip' | 'gps';
+};
+
+export function hasSavedLocation(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as SavedLocation;
+    return Boolean(parsed?.city);
+  } catch {
+    return false;
+  }
+}
 
 export function readLocation(): SavedLocation {
   if (typeof window === 'undefined') return { city: 'Mumbai', area: 'Andheri' };
@@ -51,7 +69,15 @@ export function readLocation(): SavedLocation {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as SavedLocation;
-      if (parsed?.city) return { city: parsed.city, area: parsed.area || areasFor(parsed.city)[0] || '' };
+      if (parsed?.city) {
+        return {
+          city: parsed.city,
+          area: parsed.area ?? areasFor(parsed.city)[0] ?? '',
+          ...(typeof parsed.lat === 'number' ? { lat: parsed.lat } : {}),
+          ...(typeof parsed.lng === 'number' ? { lng: parsed.lng } : {}),
+          ...(parsed.source ? { source: parsed.source } : {}),
+        };
+      }
     }
   } catch {
     /* ignore */

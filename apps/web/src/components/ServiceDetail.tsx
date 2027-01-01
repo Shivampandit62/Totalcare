@@ -76,7 +76,7 @@ export function MobileBookingBar({
   return (
     <div
       className={cn(
-        'fixed inset-x-0 bottom-[4.75rem] z-40 px-4 pb-1 lg:hidden',
+        'fixed inset-x-0 bottom-[calc(4.85rem+env(safe-area-inset-bottom,0px))] z-40 px-3.5 pb-1 lg:hidden',
         className,
       )}
     >
@@ -90,7 +90,7 @@ export function MobileBookingBar({
         </div>
         <a
           href="#booking"
-          className="shrink-0 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-dark"
+          className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-card transition active:scale-95 hover:bg-brand-dark"
         >
           Book now
         </a>

@@ -170,13 +170,22 @@ export function ChatBot() {
     setBusy(false);
   }
 
+  const isServiceDetail = pathname.startsWith('/services/') && pathname.length > '/services/'.length;
+
   return (
-    <div className="fixed bottom-20 right-4 z-[60] sm:right-6 lg:bottom-5">
+    <div
+      className={cn(
+        'fixed right-3.5 z-[60] sm:right-6 lg:bottom-5',
+        isServiceDetail
+          ? 'bottom-[calc(9.75rem+env(safe-area-inset-bottom,0px))]'
+          : 'bottom-[calc(5.15rem+env(safe-area-inset-bottom,0px))]',
+      )}
+    >
       {open ? (
         <div
           role="dialog"
           aria-label="NeedSpire Assistant"
-          className="mb-3 flex h-[28rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-float animate-pop-in"
+          className="mb-3 flex h-[min(68dvh,28rem)] w-[calc(100vw-1.75rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-float animate-pop-in lg:h-[28rem] lg:w-[calc(100vw-2rem)]"
         >
           {/* Header */}
           <div className="flex items-center justify-between bg-brand px-4 py-3 text-white">
@@ -292,12 +301,12 @@ export function ChatBot() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask or search a service…"
-              className="flex-1 rounded-full border border-line bg-mist px-3.5 py-2 text-xs text-ink placeholder:text-muted outline-none focus:border-brand"
+              className="flex-1 rounded-full border border-line bg-mist px-3.5 py-2.5 text-base text-ink placeholder:text-muted outline-none focus:border-brand sm:py-2 sm:text-xs"
             />
             <button
               type="submit"
               disabled={!input.trim() || busy}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-dark disabled:opacity-40"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-dark disabled:opacity-40 active:scale-95 sm:h-8 sm:w-8"
               aria-label="Send message"
             >
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4">
@@ -313,7 +322,7 @@ export function ChatBot() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close NeedSpire Assistant' : 'Open NeedSpire Assistant'}
-        className="ml-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-float transition hover:scale-105 hover:bg-brand-dark"
+        className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white shadow-float transition active:scale-95 hover:scale-105 hover:bg-brand-dark lg:h-12 lg:w-12"
       >
         {open ? (
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-5 w-5">

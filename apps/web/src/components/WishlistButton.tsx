@@ -59,8 +59,8 @@ export function WishlistButton({ service, className, size = 'md' }: Props) {
         toggleWishlist(entry);
       }}
       className={cn(
-        'flex items-center justify-center rounded-full border border-line bg-surface/95 text-ink shadow-card backdrop-blur transition hover:border-brand hover:text-brand',
-        size === 'sm' ? 'h-8 w-8' : 'h-10 w-10',
+        'flex items-center justify-center rounded-full border border-line bg-surface/95 text-ink shadow-card backdrop-blur transition hover:border-brand hover:text-brand active:scale-95',
+        size === 'sm' ? 'h-10 w-10 lg:h-8 lg:w-8' : 'h-11 w-11 lg:h-10 lg:w-10',
         saved && 'border-brand/40 text-brand',
         className,
       )}

@@ -185,8 +185,8 @@ export default async function ServiceDetailPage({
               {service.description}
             </p>
           </div>
-          <div className="flex shrink-0 flex-col items-stretch gap-3 sm:items-end">
-            <div className="rounded-2xl border border-line bg-mist px-5 py-4 sm:text-right">
+          <div className="flex shrink-0 flex-row items-center justify-between gap-3 sm:flex-col sm:items-end">
+            <div className="min-w-0 flex-1 rounded-2xl border border-line bg-mist px-4 py-3 sm:flex-none sm:px-5 sm:py-4 sm:text-right">
               <p className="text-xs text-muted">Starts at</p>
               <p className="mt-1 text-2xl font-extrabold text-ink">
                 {money(service.basePrice)}
@@ -194,7 +194,7 @@ export default async function ServiceDetailPage({
               </p>
               <p className="mt-1 text-[11px] text-muted">Final quote confirmed by your provider</p>
             </div>
-            <WishlistButton service={service} className="self-end" />
+            <WishlistButton service={service} className="shrink-0 sm:self-end" />
           </div>
         </div>
       </div>

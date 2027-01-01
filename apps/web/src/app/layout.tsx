@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { AppShell } from '@/components/AppShell';
 import { BottomNav } from '@/components/BottomNav';
@@ -7,6 +7,16 @@ import { AuthProvider } from '@/lib/auth-context';
 import { ThemeProvider } from '@/lib/theme-context';
 import './globals.css';
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#120e0f' },
+  ],
+};
+
 export const metadata: Metadata = {
   title: {
     default: 'NeedSpire — Every need. One place.',
@@ -14,6 +24,15 @@ export const metadata: Metadata = {
   },
   description:
     'Book trusted professionals for home cleaning, repairs, salon, cooking and more — with transparent pricing and easy online booking.',
+  appleWebApp: {
+    capable: true,
+    title: 'NeedSpire',
+    statusBarStyle: 'default',
+  },
+  icons: {
+    icon: '/images/needspire-logo.jpg',
+    apple: '/images/needspire-logo.jpg',
+  },
 };
 
 const THEME_INIT_SCRIPT = `

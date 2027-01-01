@@ -221,6 +221,9 @@ export class AuthService {
       data: { lastLoginAt: new Date() },
     });
 
+    // Fire-and-forget login alert email (never delays or fails sign-in).
+    void this.email.sendLoginAlert({ to: user.email, name: user.name, method: 'password' });
+
     return { ...tokens, user: this.publicUser(user) };
   }
 
@@ -277,14 +280,15 @@ export class AuthService {
   }
 
   /**
-   * Creates a short-lived numeric reset code for the account.
-   * Email delivery is not configured in this environment, so the code is
-   * returned to the caller (dev only) — the UI labels this honestly.
+   * Creates a short-lived numeric reset code for the account and emails it
+   * via the configured provider (SMTP / Resend / Ethereal). Falls back to
+   * returning `devCode` in non-production only when email delivery is not configured.
    */
   async forgotPassword(input: { email: string }): Promise<{
     ok: true;
     message: string;
     devCode?: string;
+    delivery?: 'sent' | 'dev';
     expiresInSeconds: number;
   }> {
     const email = input.email.toLowerCase().trim();
@@ -294,13 +298,13 @@ export class AuthService {
     const generic = {
       ok: true as const,
       message:
-        'If an account exists for this email, a reset code has been generated. It expires in 10 minutes.',
+        'If an account exists for this email, a reset code has been sent. It expires in 10 minutes.',
       expiresInSeconds: 600,
     };
 
     if (!user || !user.isActive) return generic;
 
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     await this.prisma.setting.upsert({
@@ -313,8 +317,20 @@ export class AuthService {
       },
     });
 
+    const sent = await this.email.sendOtp({
+      to: email,
+      code,
+      expiresInSeconds: 600,
+      purpose: 'reset',
+      name: user.name,
+    });
+
     const isProd = process.env.NODE_ENV === 'production';
-    return { ...generic, ...(isProd ? {} : { devCode: code }) };
+    return {
+      ...generic,
+      delivery: sent.delivered ? 'sent' : 'dev',
+      ...(sent.delivered || isProd ? {} : { devCode: code }),
+    };
   }
 
   async resetPassword(input: {
@@ -638,6 +654,7 @@ export class AuthService {
         where: { id: user.id },
         data: { lastLoginAt: new Date(), emailVerified: user.emailVerified ?? new Date() },
       });
+      void this.email.sendLoginAlert({ to: user.email, name: user.name, method: 'otp' });
       return { ...tokens, user: this.publicUser(user), emailVerified: true };
     }
 

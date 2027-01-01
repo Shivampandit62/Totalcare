@@ -41,15 +41,17 @@ export default function ProfilePage() {
   const [saved, setSaved] = useState(false);
   const [avatarBroken, setAvatarBroken] = useState(false);
 
+  const userId = user?.id;
+
   useEffect(() => {
-    if (!ready || !user) return;
+    if (!ready || !userId || !user) return;
     let cancelled = false;
     (async () => {
       setLoading(true);
       setFetchError(null);
       try {
         const [u, b, o, t, n] = await Promise.allSettled([
-          apiGet<ProfileUser>(`/users/${user.id}`, true),
+          apiGet<ProfileUser>(`/users/${userId}`, true),
           apiGet<{ total?: number; items?: unknown[] }>('/bookings?limit=1', true),
           apiGet<{ total?: number; items?: unknown[] }>('/orders?limit=1', true),
           apiGet<{ total?: number; items?: unknown[] }>('/tickets?limit=1', true),
@@ -61,11 +63,10 @@ export default function ProfilePage() {
           setName(u.value.name ?? '');
           setPhone(u.value.phone ?? '');
           setAvatarUrl(u.value.avatarUrl ?? '');
-          if (u.value.name || u.value.avatarUrl !== undefined) {
-            updateUser({
-              ...(u.value.name ? { name: u.value.name } : {}),
-              avatarUrl: u.value.avatarUrl ?? null,
-            });
+          const nextName = u.value.name || user.name;
+          const nextAvatar = u.value.avatarUrl ?? null;
+          if (nextName !== user.name || nextAvatar !== (user.avatarUrl ?? null)) {
+            updateUser({ name: nextName, avatarUrl: nextAvatar });
           }
         } else {
           setFetchError('Showing locally saved account details.');
@@ -88,7 +89,8 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [ready, user, updateUser]);
+    // Depend on primitive userId so updateUser never triggers a refetch loop.
+  }, [ready, userId]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();

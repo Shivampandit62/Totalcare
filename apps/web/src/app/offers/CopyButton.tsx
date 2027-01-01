@@ -53,7 +53,7 @@ export function CopyButton({
       onClick={() => void copy()}
       aria-label={copied ? `${code} copied` : `Copy code ${code}`}
       className={cn(
-        'rounded-lg px-2 py-1 text-xs font-bold transition',
+        'inline-flex min-h-[40px] items-center rounded-lg px-3 py-2 text-xs font-bold transition active:scale-95 lg:min-h-0 lg:px-2 lg:py-1',
         copied ? 'text-success' : 'text-brand hover:bg-brand/10',
         className,
       )}

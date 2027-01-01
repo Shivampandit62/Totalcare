@@ -19,7 +19,8 @@ type Props = {
   className?: string;
 };
 
-const CHIP = 'shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition';
+const CHIP =
+  'inline-flex min-h-[42px] shrink-0 items-center rounded-full border px-4 py-2 text-sm font-bold transition active:scale-95 lg:min-h-0 lg:active:scale-100';
 
 export function ServiceFilters({ categories, q, category, sort, className }: Props) {
   const router = useRouter();
@@ -51,23 +52,29 @@ export function ServiceFilters({ categories, q, category, sort, className }: Pro
 
   return (
     <div className={className}>
-      <div
-        role="group"
-        aria-label="Filter by category"
-        className="-mx-1 flex gap-2 overflow-x-auto overflow-y-hidden px-1 pb-1 no-scrollbar"
-      >
-        <Link href={buildBrowseUrl('/services', { q, sort })} className={chipClass(null)}>
-          All
-        </Link>
-        {categories.map((c) => (
-          <Link
-            key={c.slug}
-            href={buildBrowseUrl('/services', { q, category: c.slug, sort })}
-            className={chipClass(c.slug)}
-          >
-            {c.name}
+      <div className="relative">
+        <div
+          role="group"
+          aria-label="Filter by category"
+          className="-mx-1 flex gap-2 overflow-x-auto overflow-y-hidden px-1 pb-1 pr-8 snap-x snap-mandatory no-scrollbar lg:pr-1"
+        >
+          <Link href={buildBrowseUrl('/services', { q, sort })} className={chipClass(null)}>
+            All
           </Link>
-        ))}
+          {categories.map((c) => (
+            <Link
+              key={c.slug}
+              href={buildBrowseUrl('/services', { q, category: c.slug, sort })}
+              className={chipClass(c.slug)}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-surface via-surface/80 to-transparent lg:hidden"
+        />
       </div>
 
       <form

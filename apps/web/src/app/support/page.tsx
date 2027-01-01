@@ -17,7 +17,7 @@ export default async function SupportPage({
     typeof subject === 'string' && subject.trim() ? subject.trim().slice(0, 200) : undefined;
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-14">
       <SectionHeading
         eyebrow="Help"
         title="Support"

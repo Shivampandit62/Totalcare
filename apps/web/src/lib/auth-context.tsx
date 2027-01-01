@@ -195,6 +195,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const updateUser = useCallback((patch: Partial<AuthUser>) => {
     setUser((prev) => {
       if (!prev) return prev;
+      const changed = (Object.keys(patch) as (keyof AuthUser)[]).some(
+        (key) => prev[key] !== patch[key],
+      );
+      if (!changed) return prev;
       const next = { ...prev, ...patch };
       try {
         localStorage.setItem(USER_KEY, JSON.stringify(next));

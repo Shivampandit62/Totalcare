@@ -14,12 +14,12 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   return (
-    <main className="grid h-[calc(100vh-4rem-1px)] overflow-hidden lg:grid-cols-[1.08fr_0.92fr]">
+    <main className="grid min-h-[calc(100dvh-3.5rem-1px)] lg:h-[calc(100vh-4rem-1px)] lg:overflow-hidden lg:grid-cols-[1.08fr_0.92fr]">
       {/* Left: Full-bleed modern photography reel */}
       <AuthVisualPanel />
 
       {/* Right: Clean elevated login card */}
-      <div className="flex flex-col items-center justify-center bg-surface px-5 py-4 sm:px-8">
+      <div className="flex flex-col items-center justify-start bg-surface px-4 py-6 sm:px-8 lg:justify-center lg:py-4">
         <div className="w-full max-w-md rounded-3xl border border-line bg-mist/70 p-6 shadow-raised sm:p-8">
           <span className="inline-flex rounded-full border border-brand-line bg-brand-soft px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand">
             Welcome back

@@ -52,7 +52,7 @@ export function Hero() {
         aria-hidden
         className="pointer-events-none absolute -right-40 -top-40 h-[26rem] w-[26rem] rounded-full bg-brand/10 blur-3xl"
       />
-      <div className="page-container grid items-center gap-10 py-10 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:py-16">
+      <div className="page-container grid items-center gap-6 py-6 sm:py-10 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:py-16">
         <div className="animate-fade-up">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-surface px-3.5 py-1.5 text-xs font-bold text-brand shadow-card">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5" aria-hidden>

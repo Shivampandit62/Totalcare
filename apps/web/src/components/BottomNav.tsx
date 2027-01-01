@@ -235,53 +235,75 @@ function BottomNavInner() {
   }
 
   const dockItems = !mounted || !user ? GUEST_ITEMS : isPro ? PROVIDER_ITEMS : CUSTOMER_ITEMS;
+  const scrollableMobile = dockItems.length > 5;
 
   return (
     <nav
       aria-label="Primary navigation dock"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center bottom-nav-safe lg:bottom-4 lg:px-4"
     >
-      <ul className="pointer-events-auto flex w-full items-stretch justify-between gap-0.5 overflow-x-auto border-t border-line bg-surface/95 px-1.5 py-1 backdrop-blur-xl no-scrollbar lg:w-auto lg:items-center lg:gap-1 lg:overflow-visible lg:rounded-full lg:border lg:border-line/90 lg:bg-surface/92 lg:px-2 lg:py-1.5 lg:shadow-float">
-        {dockItems.map((item) => {
-          const active = mounted ? item.match(pathname, query) : false;
+      <div className="pointer-events-auto relative w-full lg:w-auto">
+        <ul
+          className={cn(
+            'flex w-full items-stretch border-t border-line bg-surface/95 px-1.5 py-1.5 backdrop-blur-xl no-scrollbar lg:w-auto lg:items-center lg:gap-1 lg:overflow-visible lg:rounded-full lg:border lg:border-line/90 lg:bg-surface/92 lg:px-2 lg:py-1.5 lg:shadow-float',
+            scrollableMobile
+              ? 'justify-start gap-1 overflow-x-auto snap-x snap-mandatory pr-8 lg:justify-between lg:pr-2'
+              : 'justify-between gap-0.5 lg:justify-between',
+          )}
+        >
+          {dockItems.map((item) => {
+            const active = mounted ? item.match(pathname, query) : false;
 
-          return (
-            <li key={item.label} className="shrink-0">
-              <Link
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
+            return (
+              <li
+                key={item.label}
                 className={cn(
-                  'group relative flex min-h-[3rem] min-w-[3.4rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-1.5 transition-all duration-200 lg:min-h-0 lg:min-w-0 lg:flex-row lg:gap-1.5 lg:rounded-full lg:px-3.5 lg:py-2',
-                  active
-                    ? 'bg-brand text-white shadow-card'
-                    : 'text-muted hover:bg-cloud hover:text-ink',
+                  'shrink-0 lg:shrink-0',
+                  scrollableMobile ? 'snap-start' : 'flex-1 lg:flex-none',
                 )}
               >
-                <span className="flex h-4 w-4 shrink-0 items-center justify-center sm:h-[18px] sm:w-[18px]">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={active ? 2.2 : 1.75}
-                    className="h-full w-full"
-                    aria-hidden
-                  >
-                    {item.icon}
-                  </svg>
-                </span>
-                <span
+                <Link
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'whitespace-nowrap text-[10px] leading-none lg:text-xs',
-                    active ? 'font-extrabold' : 'font-semibold',
+                    'group relative flex min-h-[3.1rem] min-w-[3.75rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-1.5 transition-all duration-150 active:scale-95 lg:min-h-0 lg:min-w-0 lg:flex-row lg:gap-1.5 lg:rounded-full lg:px-3.5 lg:py-2 lg:active:scale-100',
+                    active
+                      ? 'bg-brand text-white shadow-card'
+                      : 'text-muted hover:bg-cloud hover:text-ink',
                   )}
                 >
-                  {item.label}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                  <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={active ? 2.2 : 1.75}
+                      className="h-full w-full"
+                      aria-hidden
+                    >
+                      {item.icon}
+                    </svg>
+                  </span>
+                  <span
+                    className={cn(
+                      'whitespace-nowrap text-[10px] leading-none lg:text-xs',
+                      active ? 'font-extrabold' : 'font-semibold',
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {scrollableMobile ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-l from-surface via-surface/80 to-transparent lg:hidden"
+          />
+        ) : null}
+      </div>
       <span className="sr-only">{user ? `Signed in as ${user.name}` : 'Not signed in'}</span>
     </nav>
   );

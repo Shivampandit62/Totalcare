@@ -17,12 +17,12 @@ export default async function RegisterPage({
   const preselectCategory = typeof sp?.category === 'string' ? sp.category : undefined;
 
   return (
-    <main className="grid h-[calc(100vh-4rem-1px)] overflow-hidden lg:grid-cols-[1.05fr_0.95fr]">
+    <main className="grid min-h-[calc(100dvh-3.5rem-1px)] lg:h-[calc(100vh-4rem-1px)] lg:overflow-hidden lg:grid-cols-[1.05fr_0.95fr]">
       {/* Left: Full-bleed modern photography reel */}
       <AuthVisualPanel />
 
       {/* Right: Clean elevated registration card */}
-      <div className="flex flex-col items-center justify-center overflow-y-auto bg-surface px-5 py-6 sm:px-8">
+      <div className="flex flex-col items-center justify-start overflow-y-auto bg-surface px-4 py-5 sm:px-8 lg:justify-center lg:py-6">
         <div className="w-full max-w-lg rounded-3xl border border-line bg-mist/70 p-6 shadow-raised sm:p-7">
           <span className="inline-flex rounded-full border border-brand-line bg-brand-soft px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand">
             Get started

@@ -13,6 +13,7 @@ import {
 import { IsNumber, IsOptional, IsString, Length } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PrismaService } from '../prisma/prisma.service';
+import { EmailService } from '../email/email.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { Prisma } from '../generated/prisma/client';
 
@@ -67,7 +68,10 @@ function canSeeAll(roles: string[]) {
 
 @Controller('bookings')
 export class BookingsController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly email: EmailService,
+  ) {}
 
   @Post()
   async create(@Body() dto: CreateBookingDto, @CurrentUser('id') userId: string) {
@@ -111,8 +115,25 @@ export class BookingsController {
           status: 'PENDING',
         },
         include: {
-          service: true,
-          providerProfile: { select: { userId: true } },
+          service: {
+            include: {
+              providerProfile: {
+                select: {
+                  userId: true,
+                  displayName: true,
+                  user: { select: { email: true, name: true } },
+                },
+              },
+            },
+          },
+          customer: { select: { id: true, name: true, email: true, phone: true } },
+          providerProfile: {
+            select: {
+              userId: true,
+              displayName: true,
+              user: { select: { email: true, name: true } },
+            },
+          },
         },
       });
       await tx.bookingHistory.create({
@@ -138,6 +159,27 @@ export class BookingsController {
       }
       return created;
     });
+
+    const assignedProvider = booking.providerProfile ?? booking.service.providerProfile;
+    const mailPayload = {
+      bookingId: booking.id,
+      status: booking.status,
+      serviceTitle: service.title,
+      slotStart,
+      slotEnd,
+      address: dto.address,
+      quotedTotal: booking.quotedTotal?.toString() ?? quotedTotal,
+      notes: dto.notes ?? null,
+      customerName: booking.customer.name,
+      customerEmail: booking.customer.email,
+      customerPhone: booking.customer.phone,
+      providerName: assignedProvider?.displayName ?? assignedProvider?.user?.name ?? null,
+      providerEmail: assignedProvider?.user?.email ?? null,
+    };
+    void this.email.sendBookingCustomerEmail(mailPayload);
+    if (assignedProvider?.userId && assignedProvider.userId !== userId) {
+      void this.email.sendBookingProviderEmail(mailPayload);
+    }
 
     return booking;
   }
@@ -236,8 +278,16 @@ export class BookingsController {
     const booking = await this.prisma.booking.findUnique({
       where: { id },
       include: {
-        providerProfile: true,
-        service: { include: { providerProfile: true } },
+        providerProfile: {
+          include: { user: { select: { email: true, name: true } } },
+        },
+        service: {
+          include: {
+            providerProfile: {
+              include: { user: { select: { email: true, name: true } } },
+            },
+          },
+        },
       },
     });
     if (!booking) throw new NotFoundException('Booking not found');
@@ -264,7 +314,10 @@ export class BookingsController {
       const u = await tx.booking.update({
         where: { id },
         data: { status: dto.status as never },
-        include: { service: true, customer: { select: { id: true, name: true, email: true } } },
+        include: {
+          service: true,
+          customer: { select: { id: true, name: true, email: true, phone: true } },
+        },
       });
       await tx.bookingHistory.create({
         data: { bookingId: id, status: dto.status as never, note: dto.note, changedBy: userId },
@@ -291,6 +344,28 @@ export class BookingsController {
       }
       return u;
     });
+
+    const assignedProvider = booking.providerProfile ?? booking.service.providerProfile;
+    const statusMail = {
+      bookingId: updated.id,
+      status: updated.status,
+      serviceTitle: booking.service.title,
+      slotStart: updated.slotStart,
+      slotEnd: updated.slotEnd,
+      address: updated.address,
+      quotedTotal: updated.quotedTotal?.toString() ?? null,
+      notes: updated.notes,
+      customerName: updated.customer.name,
+      customerEmail: updated.customer.email,
+      customerPhone: updated.customer.phone,
+      providerName: assignedProvider?.displayName ?? assignedProvider?.user?.name ?? null,
+      providerEmail: assignedProvider?.user?.email ?? null,
+      note: dto.note ?? null,
+    };
+    void this.email.sendBookingCustomerEmail(statusMail);
+    if (dto.status === 'CANCELLED' && assignedProvider?.userId && assignedProvider.userId !== booking.customerId) {
+      void this.email.sendBookingProviderEmail(statusMail);
+    }
 
     return updated;
   }

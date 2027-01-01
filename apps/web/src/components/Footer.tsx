@@ -69,6 +69,13 @@ const socials = [
       <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z" />
     ),
   },
+  {
+    label: 'YouTube',
+    href: 'https://youtube.com/@needspire?si=IVUq7AJizfELMiwg',
+    icon: (
+      <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31.2 31.2 0 000 12a31.2 31.2 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31.2 31.2 0 0024 12a31.2 31.2 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+    ),
+  },
 ];
 
 export function Footer() {
@@ -113,7 +120,7 @@ export function Footer() {
 
   if (providerWorkspace) {
     return (
-      <footer className="mt-auto border-t border-line bg-mist">
+      <footer className="mt-auto border-t border-line bg-mist bottom-nav-pad">
         <div className="page-container flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:pr-20">
           <p>© {new Date().getFullYear()} NeedSpire Provider Studio.</p>
           <p>Dedicated workspace for service professionals</p>
@@ -123,7 +130,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-16 border-t border-line bg-mist">
+    <footer className="mt-16 border-t border-line bg-mist bottom-nav-pad">
       <div className="page-container py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
@@ -140,7 +147,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-brand hover:text-brand"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-brand hover:text-brand active:scale-95 lg:h-9 lg:w-9"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden>
                     {s.icon}
@@ -207,7 +214,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-line">
-        <div className="page-container flex flex-col gap-3 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:pr-20">
+        <div className="page-container flex flex-col gap-3 py-5 pr-16 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:pr-20">
           <p>© {new Date().getFullYear()} NeedSpire. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {legal.map((l) => (

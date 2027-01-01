@@ -22,7 +22,7 @@ type Props = {
 };
 
 const INPUT =
-  'mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10';
+  'mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10 sm:py-2.5 sm:text-sm';
 
 function safeNext(next?: string, user?: AuthUser): string {
   if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) {
@@ -218,7 +218,7 @@ export function AuthForm({
                 setAccountType(roleKey);
                 setError(null);
               }}
-              className={`rounded-full px-3 py-2 text-xs font-extrabold transition ${
+              className={`min-h-[44px] rounded-full px-3 py-2 text-xs font-extrabold transition lg:min-h-0 ${
                 accountType === roleKey
                   ? 'bg-brand text-white shadow-card'
                   : 'text-muted hover:text-ink'
@@ -413,7 +413,7 @@ function MethodTabs({
           type="button"
           aria-selected={method === t.key}
           onClick={() => setMethod(t.key)}
-          className={`rounded-full px-4 py-2 text-sm font-bold transition ${
+          className={`min-h-[44px] rounded-full px-4 py-2 text-sm font-bold transition lg:min-h-0 ${
             method === t.key
               ? 'bg-surface text-brand shadow-card'
               : 'text-muted hover:text-ink-soft'

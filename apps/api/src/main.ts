@@ -29,8 +29,8 @@ async function bootstrap() {
     new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
   );
   const port = Number(process.env.PORT || 4400);
-  await app.listen(port);
-  new Logger('Bootstrap').log(`NeedSpire API on http://localhost:${port}/api`);
+  await app.listen(port, '0.0.0.0');
+  new Logger('Bootstrap').log(`NeedSpire API on http://0.0.0.0:${port}/api`);
 }
 
 bootstrap().catch((err) => {

@@ -113,7 +113,7 @@ export default function OffersPage() {
                     ) : null}
                     <Link
                       href={o.href}
-                      className="ml-auto rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark"
+                      className="ml-auto inline-flex min-h-[42px] items-center rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition active:scale-95 hover:bg-brand-dark lg:min-h-0 lg:active:scale-100"
                     >
                       Grab offer
                     </Link>

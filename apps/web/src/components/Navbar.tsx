@@ -141,6 +141,8 @@ export function Navbar() {
   const adminMode = pathname.startsWith('/admin');
   const providerMode = !adminMode && pathname.startsWith('/provider');
   const authPage = pathname.startsWith('/login') || pathname.startsWith('/register');
+  // Avoid redundant second search bar on mobile pages that already render an inline search input.
+  const hasInlineSearch = pathname === '/' || pathname === '/services';
 
   function handleLogout() {
     setProfileOpen(false);
@@ -151,7 +153,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md">
-      <div className="flex h-16 w-full min-w-0 items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-14 w-full min-w-0 items-center gap-2.5 px-3.5 sm:px-6 lg:h-16 lg:gap-3 lg:px-8">
         <BrandLogo href="/" />
 
         {adminMode ? (
@@ -194,7 +196,7 @@ export function Navbar() {
                 aria-label="Open account menu"
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition hover:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-line transition hover:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 active:scale-95 lg:h-10 lg:w-10"
               >
                 <UserAvatar name={user.name} avatarUrl={user.avatarUrl} size={34} />
               </button>
@@ -288,9 +290,14 @@ export function Navbar() {
         </div>
       </div>
 
-      {!adminMode && !providerMode && !authPage ? (
-        <div className="border-t border-line-soft bg-surface px-4 py-2.5 lg:hidden">
-          <SearchBar placeholder="Search services…" />
+      {!adminMode && !providerMode && !authPage && !hasInlineSearch ? (
+        <div className="flex items-center gap-2 border-t border-line-soft bg-surface px-3 py-2 lg:hidden">
+          <div className="max-w-[44%] shrink-0">
+            <LocationPicker compact />
+          </div>
+          <div className="min-w-0 flex-1">
+            <SearchBar placeholder="Search…" />
+          </div>
         </div>
       ) : null}
 

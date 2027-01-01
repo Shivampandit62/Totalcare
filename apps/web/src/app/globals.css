@@ -130,11 +130,6 @@
     --shadow-float: 0 18px 48px -12px rgba(0, 0, 0, 0.65);
   }
 
-  html.dark .skeleton {
-    background: linear-gradient(90deg, #1e191a 25%, #2a2224 50%, #1e191a 75%);
-    background-size: 800px 100%;
-  }
-
   body {
     background: var(--color-surface);
     color: var(--color-ink);
@@ -242,6 +237,11 @@
     animation: var(--animate-shimmer);
   }
 
+  html.dark .skeleton {
+    background: linear-gradient(90deg, #1e191a 25%, #2a2224 50%, #1e191a 75%);
+    background-size: 800px 100%;
+  }
+
   .reveal {
     opacity: 0;
     transform: translateY(16px);
@@ -265,7 +265,7 @@
   }
 
   .bottom-nav-pad {
-    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   @media (min-width: 1024px) {
@@ -285,6 +285,37 @@
   @media (min-width: 1024px) {
     .bottom-nav-safe {
       padding-bottom: 0;
+    }
+  }
+
+  /* Native-app touch feel strictly on mobile/tablet — desktop (>=1024px) untouched */
+  @media (max-width: 1023px) {
+    html,
+    body {
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary {
+      touch-action: manipulation;
+    }
+
+    .no-scrollbar {
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs on phones */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']),
+    textarea,
+    select {
+      font-size: 16px;
     }
   }
 }
