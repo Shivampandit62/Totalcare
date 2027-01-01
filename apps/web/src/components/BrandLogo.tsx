@@ -17,7 +17,7 @@ export function BrandLogo({
         />
       </span>
       {!compact ? (
-        <span className="text-lg font-extrabold tracking-tight text-ink">
+        <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-ink">
           Need<span className="text-brand">Spire</span>
         </span>
       ) : null}

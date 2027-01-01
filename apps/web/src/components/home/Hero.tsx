@@ -47,7 +47,7 @@ function ProCard() {
 
 export function Hero() {
   return (
-    <section className="relative bg-gradient-to-b from-brand-soft/90 via-surface to-surface">
+    <section className="relative overflow-hidden bg-gradient-to-b from-brand-soft/90 via-surface to-surface">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-40 -top-40 h-[26rem] w-[26rem] rounded-full bg-brand/10 blur-3xl"

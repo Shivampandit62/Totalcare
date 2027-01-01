@@ -153,7 +153,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-md">
-      <div className="flex h-14 w-full min-w-0 items-center gap-2.5 px-3.5 sm:px-6 lg:h-16 lg:gap-3 lg:px-8">
+      <div className="flex h-14 w-full min-w-0 items-center gap-1.5 px-3 sm:gap-3 sm:px-6 lg:h-16 lg:px-8">
         <BrandLogo href="/" />
 
         {adminMode ? (
@@ -184,7 +184,7 @@ export function Navbar() {
           </Suspense>
         ) : null}
 
-        <div className={cn('flex min-w-0 items-center gap-2', adminMode ? 'ml-auto xl:ml-0' : 'ml-auto')}>
+        <div className={cn('flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2', adminMode ? 'ml-auto xl:ml-0' : 'ml-auto')}>
           <ThemeToggle />
           {!ready ? (
             <span className="h-9 w-9 animate-pulse rounded-full bg-cloud" aria-hidden />
@@ -262,13 +262,13 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-cloud"
+                className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-bold text-ink transition hover:bg-cloud active:scale-95 sm:px-4 sm:text-sm"
               >
                 Login
               </Link>
               <Link
                 href="/register"
-                className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-white shadow-card transition hover:bg-brand-dark"
+                className="shrink-0 whitespace-nowrap rounded-full bg-brand px-3 py-2 text-xs font-bold text-white shadow-card transition hover:bg-brand-dark active:scale-95 sm:px-4 sm:text-sm"
               >
                 Sign Up
               </Link>
